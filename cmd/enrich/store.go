@@ -4,7 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"math"
+	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -22,10 +26,22 @@ type dbStore struct {
 	pool           *pgxpool.Pool
 	q              *db.Queries
 	includeNonTech bool
+	// maxAgeDays, when positive (ENRICH_MAX_AGE_DAYS), restricts backfill enqueues to jobs
+	// posted or crawled within that many days and drops older queued entries, so an LLM
+	// budget is spent on postings somebody can still apply to rather than an old snapshot.
+	maxAgeDays int
 }
 
 func newDBStore(pool *pgxpool.Pool, includeNonTech bool) *dbStore {
-	return &dbStore{pool: pool, q: db.New(pool), includeNonTech: includeNonTech}
+	return &dbStore{pool: pool, q: db.New(pool), includeNonTech: includeNonTech, maxAgeDays: maxAgeDaysFromEnv()}
+}
+
+func maxAgeDaysFromEnv() int {
+	n, err := strconv.Atoi(strings.TrimSpace(os.Getenv("ENRICH_MAX_AGE_DAYS")))
+	if err != nil || n < 0 {
+		return 0
+	}
+	return n
 }
 
 // enqueueChunk is how many jobs one EnqueuePendingJobs call queues: small enough that each
@@ -37,6 +53,9 @@ const enqueueChunk = 5000
 // shortcut: no persisted cursor, every run restarts the pass from the newest id; persist one
 // if the repeated scan shows up as load.
 func (s *dbStore) Enqueue(ctx context.Context, targetVersion int) (int64, error) {
+	if s.maxAgeDays > 0 {
+		return s.enqueueRecent(ctx, targetVersion)
+	}
 	var total, before int64
 	for {
 		r, err := s.q.EnqueuePendingJobs(ctx, db.EnqueuePendingJobsParams{
@@ -53,6 +72,77 @@ func (s *dbStore) Enqueue(ctx context.Context, targetVersion int) (int64, error)
 			return total, nil
 		}
 		before = r.LastID
+	}
+}
+
+// enqueueRecent mirrors EnqueuePendingJobs's eligibility gate and chunked cursor for the
+// windowed case, with the extra recency predicate. It also purges queued entries outside
+// the window, so switching the window on clears an existing backlog without manual SQL.
+func (s *dbStore) enqueueRecent(ctx context.Context, targetVersion int) (int64, error) {
+	purged, err := s.purgeStaleOutbox(ctx)
+	if err != nil {
+		return 0, err
+	}
+	if purged > 0 {
+		log.Printf("enrich: removed %d queued jobs outside the %d-day window", purged, s.maxAgeDays)
+	}
+	var total, before int64
+	for {
+		var lastID, enqueued int64
+		err := s.pool.QueryRow(ctx, `
+WITH batch AS (
+    SELECT id
+    FROM jobs
+    WHERE id < COALESCE(NULLIF($1::bigint, 0), 9223372036854775807)
+      AND closed_at IS NULL
+      AND duplicate_of IS NULL
+      AND (enriched_at IS NULL OR enrichment_version < $2::int)
+      AND (is_tech IS TRUE OR $3::boolean)
+      AND description <> ''
+      AND (created_at >= now() - make_interval(days => $4::int)
+           OR posted_at >= now() - make_interval(days => $4::int))
+    ORDER BY id DESC
+    LIMIT $5::int
+), ins AS (
+    INSERT INTO enrichment_outbox (job_id, target_version)
+    SELECT id, $2::int FROM batch
+    ON CONFLICT (job_id, target_version) DO NOTHING
+    RETURNING 1
+)
+SELECT COALESCE((SELECT min(id) FROM batch), 0)::bigint,
+       (SELECT count(*) FROM ins)::bigint`, before, targetVersion, s.includeNonTech, s.maxAgeDays, enqueueChunk).Scan(&lastID, &enqueued)
+		if err != nil {
+			return total, err
+		}
+		total += enqueued
+		if lastID == 0 {
+			return total, nil
+		}
+		before = lastID
+	}
+}
+
+func (s *dbStore) purgeStaleOutbox(ctx context.Context) (int64, error) {
+	var removed int64
+	for {
+		tag, err := s.pool.Exec(ctx, `
+DELETE FROM enrichment_outbox
+WHERE job_id IN (
+    SELECT o.job_id
+    FROM enrichment_outbox o
+    JOIN jobs j ON j.id = o.job_id
+    WHERE NOT (j.created_at >= now() - make_interval(days => $1::int)
+               OR j.posted_at >= now() - make_interval(days => $1::int))
+    LIMIT $2::int
+)`, s.maxAgeDays, enqueueChunk)
+		if err != nil {
+			return removed, err
+		}
+		n := tag.RowsAffected()
+		removed += n
+		if n == 0 {
+			return removed, nil
+		}
 	}
 }
 
