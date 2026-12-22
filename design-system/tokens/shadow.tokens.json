@@ -1,0 +1,47 @@
+{
+  "$description": "Elevation/shadow scale. No shadow tokens existed before — shadows were inline Tailwind utilities.",
+  "shadow-sm": {
+    "$type": "shadow",
+    "$value": {
+      "x": 0,
+      "y": 1,
+      "blur": 0,
+      "spread": 0,
+      "color": "oklch(0.23 0.035 160.608 / 0.06)"
+    },
+    "$description": "Subtle elevation — dropdowns, tooltips."
+  },
+  "shadow-md": {
+    "$type": "shadow",
+    "$value": {
+      "x": 0,
+      "y": 10,
+      "blur": 30,
+      "spread": -18,
+      "color": "oklch(0.23 0.035 160.608 / 0.28)"
+    },
+    "$description": "Default elevation — cards, popovers."
+  },
+  "shadow-lg": {
+    "$type": "shadow",
+    "$value": {
+      "x": 0,
+      "y": 24,
+      "blur": 60,
+      "spread": -24,
+      "color": "oklch(0.23 0.035 160.608 / 0.35)"
+    },
+    "$description": "High elevation — dialogs, modals."
+  },
+  "shadow-xl": {
+    "$type": "shadow",
+    "$value": {
+      "x": 0,
+      "y": 40,
+      "blur": 100,
+      "spread": -40,
+      "color": "oklch(0.23 0.035 160.608 / 0.45)"
+    },
+    "$description": "Maximum elevation — overlays, toasts."
+  }
+}

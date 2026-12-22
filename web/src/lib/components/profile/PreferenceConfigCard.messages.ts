@@ -1,0 +1,60 @@
+import { defineMessages } from '#lib/i18n/t.js';
+
+export const messages = defineMessages(
+  {
+    heading: 'Preference fit',
+    description:
+      'Tune the explainable preference score independently of your CV match. Scores appear when you open a job match.',
+    loading: 'Loading preferences…',
+    loadFailed: 'Could not load preferences.',
+    retry: 'Retry',
+    remoteOnly: 'Remote roles only',
+    weightedRoles: 'Weighted roles',
+    weightedSkills: 'Weighted skills',
+    weightedHint: 'One per line: term: weight (1–100).',
+    locations: 'Preferred locations',
+    blockedLocations: 'Blocked locations',
+    excluded: 'Excluded title keywords',
+    queries: 'Search queries',
+    listHint: 'Separate values with commas or new lines.',
+    employment: 'Employment types',
+    employmentHint: 'Leave empty to include every employment type.',
+    seniority: 'Seniority levels',
+    seniorityHint: 'Leave empty to include every level.',
+    minimum: 'Minimum preference score',
+    digest: 'Digest threshold',
+    thresholdsHint:
+      'The minimum marks whether a match meets your bar; the digest threshold filters saved-search alerts. Neither reorders the job feed.',
+    save: 'Save preferences',
+    invalidWeight: '{label} on line {line} needs a weight from 1 to 100.',
+  },
+  {
+    ru: {
+      heading: 'Соответствие предпочтениям',
+      description:
+        'Настройте понятную оценку предпочтений отдельно от соответствия CV. Оценка показывается при просмотре совпадения с вакансией.',
+      loading: 'Загрузка предпочтений…',
+      loadFailed: 'Не удалось загрузить предпочтения.',
+      retry: 'Повторить',
+      remoteOnly: 'Только удалённые вакансии',
+      weightedRoles: 'Взвешенные роли',
+      weightedSkills: 'Взвешенные навыки',
+      weightedHint: 'По одному на строку: название: вес (1–100).',
+      locations: 'Предпочтительные локации',
+      blockedLocations: 'Исключённые локации',
+      excluded: 'Исключённые слова в названии',
+      queries: 'Поисковые запросы',
+      listHint: 'Разделяйте значения запятыми или новой строкой.',
+      employment: 'Типы занятости',
+      employmentHint: 'Оставьте пустым, чтобы учитывать все типы занятости.',
+      seniority: 'Уровни позиций',
+      seniorityHint: 'Оставьте пустым, чтобы учитывать все уровни.',
+      minimum: 'Минимальная оценка предпочтений',
+      digest: 'Порог для дайджеста',
+      thresholdsHint:
+        'Минимум показывает, соответствует ли совпадение вашему порогу; порог дайджеста фильтрует уведомления сохранённого поиска. Порядок вакансий в ленте не меняется.',
+      save: 'Сохранить предпочтения',
+      invalidWeight: 'Поле «{label}», строка {line}: укажите вес от 1 до 100.',
+    },
+  },
+);

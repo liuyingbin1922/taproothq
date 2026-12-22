@@ -1,0 +1,161 @@
+{
+  "$description": "Dark-mode color overrides. Same token paths as color.tokens.json; SD merges these into the .dark output. Values ported from web/src/app.css .dark block.",
+  "$type": "color",
+  "background": {
+    "$value": "#0E1712"
+  },
+  "foreground": {
+    "$value": "#E8EFE7"
+  },
+  "card": {
+    "$value": "#15211A"
+  },
+  "card-foreground": {
+    "$value": "#E8EFE7"
+  },
+  "popover": {
+    "$value": "#15211A"
+  },
+  "popover-foreground": {
+    "$value": "#E8EFE7"
+  },
+  "primary": {
+    "$value": "{brand}"
+  },
+  "primary-foreground": {
+    "$value": "#0E1712"
+  },
+  "secondary": {
+    "$value": "#1B2A22"
+  },
+  "secondary-foreground": {
+    "$value": "#E8EFE7"
+  },
+  "muted": {
+    "$value": "#16231C"
+  },
+  "muted-foreground": {
+    "$value": "#A7B6AB"
+  },
+  "accent": {
+    "$value": "#23362B"
+  },
+  "accent-foreground": {
+    "$value": "#E8EFE7"
+  },
+  "destructive": {
+    "$value": "oklch(0.704 0.191 22.216)"
+  },
+  "destructive-foreground": {
+    "$value": "oklch(0.16 0 0)"
+  },
+  "destructive-strong": {
+    "$value": "oklch(0.704 0.191 22.216)",
+    "$description": "Same as the action color: on the dark background it already clears 4.5:1."
+  },
+  "border": {
+    "$value": "#2B3A31"
+  },
+  "input": {
+    "$value": "#718276"
+  },
+  "ring": {
+    "$value": "{brand-ring}"
+  },
+  "brand": {
+    "$value": "#7FB394",
+    "$description": "Sage forest action fill on dark surfaces, with deep green ink."
+  },
+  "brand-foreground": {
+    "$value": "#0E1712"
+  },
+  "brand-strong": {
+    "$value": "#A9C4A6"
+  },
+  "brand-muted": {
+    "$value": "#23362B"
+  },
+  "brand-ring": {
+    "$value": "#4F7A62"
+  },
+  "warning": {
+    "$value": "oklch(0.828 0.189 84.429)",
+    "$description": "Caution fill. The solid block that marks something as needing attention."
+  },
+  "warning-foreground": {
+    "$value": "oklch(0.279 0.077 45.635)",
+    "$description": "Text on the caution fill."
+  },
+  "warning-strong": {
+    "$value": "oklch(0.828 0.189 84.429)",
+    "$description": "Caution text and borders on the page background, where the fill is not legible."
+  },
+  "warning-muted": {
+    "$value": "oklch(0.279 0.077 45.635)",
+    "$description": "Soft caution tint. A background that carries the meaning without the weight."
+  },
+  "success": {
+    "$value": "oklch(0.72 0.16 155)",
+    "$description": "Success fill: a gain, a pass, a connected state. The solid block."
+  },
+  "success-foreground": {
+    "$value": "oklch(0.2 0.05 155)",
+    "$description": "Text on the success fill."
+  },
+  "success-strong": {
+    "$value": "oklch(0.8 0.15 155)",
+    "$description": "Success text and borders on the page background and on the success tint."
+  },
+  "success-muted": {
+    "$value": "oklch(0.3 0.06 155)",
+    "$description": "Soft success tint behind success-strong text."
+  },
+  "chart-1": {
+    "$value": "#3987e5",
+    "$description": "Chart series, categorical slots 1-5 in fixed order (blue, orange, aqua, yellow, magenta), never cycled. Validated as a set for colour-vision deficiency and contrast against the dark surface, where all five clear 3:1."
+  },
+  "chart-2": {
+    "$value": "#d95926"
+  },
+  "chart-3": {
+    "$value": "#199e70"
+  },
+  "chart-4": {
+    "$value": "#c98500"
+  },
+  "chart-5": {
+    "$value": "#d55181"
+  },
+  "paper": {
+    "$type": "color",
+    "$value": "#0E1712"
+  },
+  "surface": {
+    "$type": "color",
+    "$value": "#15211A"
+  },
+  "ink": {
+    "$type": "color",
+    "$value": "#E8EFE7"
+  },
+  "muted-ink": {
+    "$type": "color",
+    "$value": "#A7B6AB"
+  },
+  "line": {
+    "$type": "color",
+    "$value": "#2B3A31"
+  },
+  "sage": {
+    "$type": "color",
+    "$value": "#23362B"
+  },
+  "clay": {
+    "$type": "color",
+    "$value": "#D98A6C"
+  },
+  "gold": {
+    "$type": "color",
+    "$value": "#D3B36A"
+  }
+}

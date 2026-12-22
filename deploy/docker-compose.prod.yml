@@ -1,0 +1,125 @@
+# Production overlay for one small host (2 vCPU / 4 GB / 60 GB disk: a Tencent
+# Cloud Lighthouse instance and the size class it belongs to). Merge it on top of
+# the base file, never instead of it:
+#
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d
+#
+# What it does NOT do is decide what the internet can reach. The base file
+# publishes every port through ${*_HOST_PORT}, so a production .env binds them to
+# loopback (127.0.0.1:...) and only the reverse proxy in front of web is public.
+# See docs/deploy.md.
+#
+# The limits below are ceilings, not reservations. They are sized so no single
+# container can take the box down with an OOM kill while the others are idle,
+# and the database keeps its own share when a reindex is running.
+
+services:
+  db:
+    # max_connections=500 in the base file is for the integration-test suite, whose
+    # every binary shares one server; on 4 GB it is just 500 idle backends' worth of
+    # bookkeeping. 60 covers the API, the cron workers and a psql session.
+    command:
+      - postgres
+      - -c
+      - max_connections=60
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1536MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - wal_compression=on
+    environment:
+      # The base file hard-codes hire/hire, which is fine for a laptop and not for a
+      # host. Set POSTGRES_PASSWORD in .env; the app's DATABASE_URL below follows it.
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+    mem_limit: 1200m
+    restart: unless-stopped
+
+  meilisearch:
+    environment:
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+      # One indexing thread and a bounded budget: a full reindex on two cores must not
+      # starve the API serving the same 800k postings. Swap absorbs the rest.
+      MEILI_MAX_INDEXING_MEMORY: 768MiB
+      MEILI_MAX_INDEXING_THREADS: "1"
+    mem_limit: 1500m
+    restart: unless-stopped
+
+  redis:
+    # Cache and the worker pause switch only: nothing to persist, so no RDB.
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  s3:
+    # s3mock is a JVM application: below ~148 MB its own memory calculator refuses to
+    # start ("fixed memory regions require 151290K"), so this ceiling is a floor.
+    mem_limit: 384m
+    restart: unless-stopped
+
+  app:
+    environment:
+      # Follows POSTGRES_PASSWORD above, so the two cannot drift.
+      DATABASE_URL: "postgres://hire:${POSTGRES_PASSWORD}@db:5432/hire?sslmode=disable"
+      # The base file passes neither: without ENV the server runs in development mode,
+      # and with an https FRONTEND_ORIGIN but no COOKIE_SECURE it refuses to boot
+      # ("COOKIE_SECURE must be true when using HTTPS origin").
+      ENV: "${ENV:-production}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-true}"
+      # The origin every outbound apply link carries. Defaults to the brand domain, which a
+      # self-hosted deployment does not own; set it to the public origin in use.
+      OUTBOUND_ORIGIN: "${OUTBOUND_ORIGIN:-}"
+      # Account mail (verification, password reset) needs a transport and a From address.
+      # SMTP_URL (smtps://user:password@host:465) wins over SES when set; AWS_REGION only
+      # gates the mail path when a relay is used, so any region will do there.
+      SMTP_URL: "${SMTP_URL:-}"
+      NOTIFY_EMAIL_FROM: "${NOTIFY_EMAIL_FROM:-}"
+      AWS_REGION: "${AWS_REGION:-ap-southeast-1}"
+      # Stripe billing. The routes mount only once STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
+      # and at least one price id are set (internal/identity/billing.Config.Enabled); until
+      # then /api/v1/plans serves an empty price list and /billing/checkout answers 404.
+      # The FIRST id in STRIPE_PRICE_IDS is the price a plain "upgrade" sells.
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+      STRIPE_PRICE_IDS: "${STRIPE_PRICE_IDS:-}"
+      STRIPE_ULTRA_PRICE_IDS: "${STRIPE_ULTRA_PRICE_IDS:-}"
+      STRIPE_API_PRICE_IDS: "${STRIPE_API_PRICE_IDS:-}"
+      STRIPE_API_DATA_PRICE_IDS: "${STRIPE_API_DATA_PRICE_IDS:-}"
+      SPONSORED_MIN_TOPUP_CENTS: "${SPONSORED_MIN_TOPUP_CENTS:-}"
+      # Stripe Tax on new Checkout Sessions ("1" turns it on). Needs tax registrations in the
+      # Stripe account; with none, invoices simply show zero tax.
+      STRIPE_AUTOMATIC_TAX: "${STRIPE_AUTOMATIC_TAX:-}"
+      # Keyed aggregators (docs/data-sources.md). Each provider registers only once its
+      # credential is present; unset stays off. They are read by the ingest worker inside
+      # this container, so they MUST be listed here or a .env value never reaches it.
+      ADZUNA_APP_ID: "${ADZUNA_APP_ID:-}"
+      ADZUNA_APP_KEY: "${ADZUNA_APP_KEY:-}"
+      JOOBLE_API_KEY: "${JOOBLE_API_KEY:-}"
+      CAREERJET_API_KEY: "${CAREERJET_API_KEY:-}"
+      CAREERJET_USER_IP: "${CAREERJET_USER_IP:-}"
+      USAJOBS_API_KEY: "${USAJOBS_API_KEY:-}"
+      REED_API_KEY: "${REED_API_KEY:-}"
+      FRANCE_TRAVAIL_CLIENT_ID: "${FRANCE_TRAVAIL_CLIENT_ID:-}"
+      FRANCE_TRAVAIL_CLIENT_SECRET: "${FRANCE_TRAVAIL_CLIENT_SECRET:-}"
+      WHATJOBS_PUBLISHER_IDS: "${WHATJOBS_PUBLISHER_IDS:-}"
+      ARC_SESSION_COOKIE: "${ARC_SESSION_COOKIE:-}"
+      # Egress proxy for providers behind Cloudflare (see docs/data-sources.md).
+      SOURCES_PROXY_URL: "${SOURCES_PROXY_URL:-}"
+      # Description-chunk embeddings (cmd/embed). Empty EMBED_URL makes the worker exit 0;
+      # set it to a TEI-compatible /embed endpoint serving a 768-dim e5 model.
+      EMBED_URL: "${EMBED_URL:-}"
+      EMBED_API_KEY: "${EMBED_API_KEY:-}"
+      EMBED_CONCURRENCY: "${EMBED_CONCURRENCY:-}"
+    mem_limit: 600m
+    restart: unless-stopped
+
+  web:
+    mem_limit: 500m
+    restart: unless-stopped

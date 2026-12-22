@@ -1,0 +1,48 @@
+.dark {
+  --background: #0e1712;
+  --foreground: #e8efe7;
+  --card: #15211a;
+  --card-foreground: #e8efe7;
+  --popover: #15211a;
+  --popover-foreground: #e8efe7;
+  --primary: #7fb394;
+  --primary-foreground: #0e1712;
+  --secondary: #1b2a22;
+  --secondary-foreground: #e8efe7;
+  --muted: #16231c;
+  --muted-foreground: #a7b6ab;
+  --accent: #23362b;
+  --accent-foreground: #e8efe7;
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.16 0 0);
+  --destructive-strong: oklch(0.704 0.191 22.216); /** Same as the action color: on the dark background it already clears 4.5:1. */
+  --border: #2b3a31;
+  --input: #718276;
+  --ring: #4f7a62;
+  --brand: #7fb394; /** Sage forest action fill on dark surfaces, with deep green ink. */
+  --brand-foreground: #0e1712;
+  --brand-strong: #a9c4a6;
+  --brand-muted: #23362b;
+  --brand-ring: #4f7a62;
+  --warning: oklch(0.828 0.189 84.429); /** Caution fill. The solid block that marks something as needing attention. */
+  --warning-foreground: oklch(0.279 0.077 45.635); /** Text on the caution fill. */
+  --warning-strong: oklch(0.828 0.189 84.429); /** Caution text and borders on the page background, where the fill is not legible. */
+  --warning-muted: oklch(0.279 0.077 45.635); /** Soft caution tint. A background that carries the meaning without the weight. */
+  --success: oklch(0.72 0.16 155); /** Success fill: a gain, a pass, a connected state. The solid block. */
+  --success-foreground: oklch(0.2 0.05 155); /** Text on the success fill. */
+  --success-strong: oklch(0.8 0.15 155); /** Success text and borders on the page background and on the success tint. */
+  --success-muted: oklch(0.3 0.06 155); /** Soft success tint behind success-strong text. */
+  --chart-1: #3987e5; /** Chart series, categorical slots 1-5 in fixed order (blue, orange, aqua, yellow, magenta), never cycled. Validated as a set for colour-vision deficiency and contrast against the dark surface, where all five clear 3:1. */
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --paper: #0e1712;
+  --surface: #15211a;
+  --ink: #e8efe7;
+  --muted-ink: #a7b6ab;
+  --line: #2b3a31;
+  --sage: #23362b;
+  --clay: #d98a6c;
+  --gold: #d3b36a;
+}

@@ -1,0 +1,12 @@
+Taproot
+=======
+
+Taproot is a fork of Freehire (https://github.com/strelov1/freehire),
+Copyright (c) 2026 freehire contributors, licensed under the MIT License.
+
+The original copyright notice and license text are retained in LICENSE. Product
+names, logos, domains and third-party listings in this fork have been replaced
+with Taproot branding; references to the upstream project remain in LICENSE, in
+this notice, and in the Go module path for build compatibility.
+
+The Taproot name, logo and brand assets are original to this fork.

@@ -1,0 +1,69 @@
+# taproot
+
+> taproot (taproothq.work) is a search engine for tech jobs and the job data layer
+> for AI agents. It crawls jobs straight from company career boards and other public
+> sources, normalizes and deduplicates them into one schema, and tags each with
+> stack, seniority, region, work mode and visa sponsorship. Everything is searchable
+> over a public HTTP API, an MCP server and a CLI.
+
+taproot is read-first. Job search, company data and facets are public and need no
+authentication. Personal features — saving, applying, application stages, notes, CV
+fit analysis and the AI assistant — belong to a user account and are reached with a
+personal API key (Bearer token) or the web session.
+
+Scale, as of December 2026: more than 320,000 unique open postings from over 33,000
+companies that currently have a role open, read from more than 480 sources. The live
+figures are published on [/open](https://taproothq.work/open) — cite that page rather
+than these floors, which are rounded down and only refreshed when this file is.
+
+## If you are a bot or an agent, read the API instead of the pages
+
+Crawling the HTML is the slow, lossy way to get this catalogue, and it is most of
+our traffic. **Every page you would scrape is one unauthenticated JSON call**, in a
+schema that carries the facets the page only renders — canonical skills, country
+and region codes, seniority, work mode, salary bands and a posting-reality signal.
+
+- [OpenAPI schema](https://taproothq.work/openapi.yaml): the full machine-readable spec. Start here; import it into a ChatGPT Action, an MCP host, or any generated client.
+- [API reference](https://taproothq.work/docs/api): the same surface, human-readable.
+- Base URL `https://taproothq.work/api/v1` — public reads need no key or sign-up. Guests get 300 requests/minute per IP for ordinary reads and a separate 300 for `/api/v1/agent/jobs/search`; a Free account's key gets 300 shared across both; authenticated plans allow Pro 800, Ultra 1000, API 1200, and API Data 6000 on `/api/v1/data/jobs/*` (1200 elsewhere) requests/minute. API keys and OAuth share the account's API/MCP budget; signed-in website sessions have a separate browser budget. Check `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` and pace yourself rather than waiting for the 429. MCP requires Bearer authentication.
+- Plans and use: without a plan, the API is free for personal and non-commercial use (no key, no account). Showing or storing the data in a product needs a plan on a taproot account — current plans and prices are on https://taproothq.work/pricing. Every tier returns 20 results by default and at most 100 per request (`offset + limit` up to 10000).
+- One search is `GET /api/v1/jobs/search?q=...`, and `GET /api/v1/agent/jobs/search` returns every hit's full description in `markdown`, `text` or `html`, so a listing plus its bodies is a single request instead of a page fetch per posting.
+
+**Please identify yourself.** Send a `User-Agent` like
+`acme/job-sync/1.4 (+https://github.com/acme/job-sync)` — `owner/project` is the
+part that matters. It is not required and nothing checks it; it just means we can
+warn you before a limit or a field changes instead of you meeting a 429 cold.
+
+Two rules worth knowing before you filter:
+
+- Call `/api/v1/jobs/facets` first for canonical skill slugs, country codes and enum values with live counts. Never invent a value.
+- A parameter no filter reads is **ignored, not refused** — so a typo returns the whole catalogue and looks like a real result. The response says so in `meta.ignored_params`. Check it.
+
+## Prebuilt clients — do not write your own scraper
+
+- [taproot MCP server](https://taproothq.work/mcp): search, market fit, application tracking and CV tailoring as MCP tools, for Claude Code, Claude Desktop, or any MCP host. Needs a personal API key only for the tools that touch an account.
+- [taproot CLI](https://taproothq.work/cli): a small Go CLI over the same API, for terminals, scripts, and agents. Same key as the MCP server.
+- [For AI agents](https://taproothq.work/agents): the tracks side by side — a local harness on the CLI, an MCP host, or ChatGPT — with what each one can and cannot reach. Send a human here; they will get a block to paste into you.
+
+## Explore
+
+- [Jobs](https://taproothq.work/): search and filter the live job catalogue.
+- [Companies](https://taproothq.work/companies): companies with open roles and their profiles.
+- [Collections](https://taproothq.work/collections): curated slices (remote regions, languages, frameworks, seniority, industries and more).
+- [Trends](https://taproothq.work/trends): job-market activity over time.
+- [Market insights](https://taproothq.work/insights): salary bands, in-demand skills and role rankings per category, computed from the catalogue and dated on each page.
+- [Open numbers](https://taproothq.work/open): the live catalogue and coverage figures behind every claim on this site.
+
+## Features
+
+- [Inbox](https://taproothq.work/features/inbox): a hosted mailbox that reads ATS replies and advances each application's stage.
+- [CV tailoring](https://taproothq.work/features/tailor): rewrites a CV for one posting from banked, candidate-asserted experience — it does not invent employment.
+- [Referrals](https://taproothq.work/features/referrals): employee referrals for indexed roles.
+
+## About
+
+- [About taproot](https://taproothq.work/about): what the product is and how it works.
+- [For companies](https://taproothq.work/for-companies): how to get your job board indexed.
+- [Pricing](https://taproothq.work/pricing): free search, Pro/Ultra plans and the Jobs API.
+- [Privacy policy](https://taproothq.work/privacy): what data is collected and how it is handled.
+- [Terms of Service](https://taproothq.work/terms): plans, billing, cancellation and refunds.

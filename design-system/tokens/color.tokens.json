@@ -1,0 +1,192 @@
+{
+  "$description": "Semantic color tokens. Light-mode values; dark overrides in color-dark.tokens.json. Ported from web/src/app.css :root block \u2014 do not drop or rename without reason.",
+  "$type": "color",
+  "background": {
+    "$value": "#F4F1E7",
+    "$description": "Forest-tinted page background. One fill for the whole canvas; separation comes from spacing and thin borders."
+  },
+  "foreground": {
+    "$value": "#14241B",
+    "$description": "Default deep forest text color."
+  },
+  "card": {
+    "$value": "#FCFAF2",
+    "$description": "Card surface fill."
+  },
+  "card-foreground": {
+    "$value": "#14241B",
+    "$description": "Text on card surface."
+  },
+  "popover": {
+    "$value": "#FCFAF2",
+    "$description": "Popover/dropdown surface fill."
+  },
+  "popover-foreground": {
+    "$value": "#14241B",
+    "$description": "Text on popover surface."
+  },
+  "primary": {
+    "$value": "{brand}",
+    "$description": "Forest primary action color."
+  },
+  "primary-foreground": {
+    "$value": "#F2F7F4",
+    "$description": "Text/icon on primary surface."
+  },
+  "secondary": {
+    "$value": "#EDE9DC",
+    "$description": "Secondary surface fill."
+  },
+  "secondary-foreground": {
+    "$value": "#1B2A21",
+    "$description": "Text on secondary surface."
+  },
+  "muted": {
+    "$value": "#EFECDF",
+    "$description": "Muted forest-tinted surface fill."
+  },
+  "muted-foreground": {
+    "$value": "#5A695E",
+    "$description": "Low-emphasis text (captions, placeholders)."
+  },
+  "accent": {
+    "$value": "#E3EDE2",
+    "$description": "Accent surface fill (hover states, highlights)."
+  },
+  "accent-foreground": {
+    "$value": "#1B2A21",
+    "$description": "Text on accent surface."
+  },
+  "destructive": {
+    "$value": "oklch(0.577 0.245 27.325)",
+    "$description": "Destructive action color (delete, remove, error)."
+  },
+  "destructive-foreground": {
+    "$value": "oklch(0.985 0 0)",
+    "$description": "Text/icon on a filled destructive surface."
+  },
+  "destructive-strong": {
+    "$value": "oklch(0.52 0.22 27.325)",
+    "$description": "Destructive text on the page background or a destructive tint, where the action color falls short of 4.5:1."
+  },
+  "border": {
+    "$value": "#D6D3C5",
+    "$description": "Default forest-tinted border color."
+  },
+  "input": {
+    "$value": "#8A9488",
+    "$description": "Input border/fill color, dark enough for the field edge to identify it as a control (WCAG 1.4.11)."
+  },
+  "ring": {
+    "$value": "{brand}",
+    "$description": "Focus ring color: the brand fill, which clears 3:1 against every light surface (WCAG 1.4.11). brand-ring is too pale for a focus indicator on the page background (1.9:1)."
+  },
+  "brand": {
+    "$value": "#255a41",
+    "$description": "Brand CTA fill \u2014 deep forest green."
+  },
+  "brand-foreground": {
+    "$value": "#F2F7F4",
+    "$description": "Text/icon on brand surface."
+  },
+  "brand-strong": {
+    "$value": "#1B4230",
+    "$description": "Darker forest tone for readable text/links."
+  },
+  "brand-muted": {
+    "$value": "#DCE8DA",
+    "$description": "Soft forest tint for chips/badges."
+  },
+  "brand-ring": {
+    "$value": "#9CC0A9",
+    "$description": "Focus outline color on brand surfaces."
+  },
+  "warning": {
+    "$value": "oklch(0.769 0.188 70.08)",
+    "$description": "Caution fill. The solid block that marks something as needing attention."
+  },
+  "warning-foreground": {
+    "$value": "oklch(0.279 0.077 45.635)",
+    "$description": "Text on the caution fill."
+  },
+  "warning-strong": {
+    "$value": "#B34700",
+    "$description": "Caution text and borders on the page background, where the fill is not legible."
+  },
+  "warning-muted": {
+    "$value": "oklch(0.962 0.059 95.617)",
+    "$description": "Soft caution tint. A background that carries the meaning without the weight."
+  },
+  "success": {
+    "$value": "oklch(0.62 0.15 155)",
+    "$description": "Success fill: a gain, a pass, a connected state. The solid block."
+  },
+  "success-foreground": {
+    "$value": "oklch(0.25 0.06 155)",
+    "$description": "Text on the success fill (4.6:1)."
+  },
+  "success-strong": {
+    "$value": "oklch(0.48 0.13 155)",
+    "$description": "Success text and borders on the page (6.0:1) and on the success tint (5.3:1)."
+  },
+  "success-muted": {
+    "$value": "oklch(0.95 0.05 155)",
+    "$description": "Soft success tint behind success-strong text."
+  },
+  "chart-1": {
+    "$value": "#2a78d6",
+    "$description": "Chart series, categorical slots 1-5 in fixed order (blue, orange, aqua, yellow, magenta), never cycled. Validated as a set for colour-vision deficiency and contrast against the light surface; slots 3-5 fall under 3:1 on light, so a chart using them carries a legend and a table of its figures."
+  },
+  "chart-2": {
+    "$value": "#eb6834"
+  },
+  "chart-3": {
+    "$value": "#1baf7a"
+  },
+  "chart-4": {
+    "$value": "#eda100"
+  },
+  "chart-5": {
+    "$value": "#e87ba4"
+  },
+  "paper": {
+    "$type": "color",
+    "$value": "#F4F1E7",
+    "$description": "Warm paper page canvas."
+  },
+  "surface": {
+    "$type": "color",
+    "$value": "#FCFAF2",
+    "$description": "Paper surface for cards and panels."
+  },
+  "ink": {
+    "$type": "color",
+    "$value": "#14241B",
+    "$description": "Deep forest ink for primary text."
+  },
+  "muted-ink": {
+    "$type": "color",
+    "$value": "#5A695E",
+    "$description": "Secondary ink for metadata."
+  },
+  "line": {
+    "$type": "color",
+    "$value": "#D6D3C5",
+    "$description": "Hairline rule and card border."
+  },
+  "sage": {
+    "$type": "color",
+    "$value": "#DCE8DA",
+    "$description": "Soft sage tint for chips and hover."
+  },
+  "clay": {
+    "$type": "color",
+    "$value": "#A64E32",
+    "$description": "Clay accent for deadlines and caution."
+  },
+  "gold": {
+    "$type": "color",
+    "$value": "#A9823F",
+    "$description": "Gold accent for salary and honours."
+  }
+}
