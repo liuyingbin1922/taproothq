@@ -27,7 +27,8 @@ type dbStore struct {
 	q              *db.Queries
 	includeNonTech bool
 	// maxAgeDays, when positive (ENRICH_MAX_AGE_DAYS), restricts backfill enqueues to jobs
-	// posted or crawled within that many days and drops older queued entries, so an LLM
+	// POSTED within that many days (COALESCE(posted_at, created_at): created_at on imported
+	// snapshot rows is the import date, not the posting date) and drops older queued entries, so an LLM
 	// budget is spent on postings somebody can still apply to rather than an old snapshot.
 	maxAgeDays int
 }
@@ -99,8 +100,7 @@ WITH batch AS (
       AND (enriched_at IS NULL OR enrichment_version < $2::int)
       AND (is_tech IS TRUE OR $3::boolean)
       AND description <> ''
-      AND (created_at >= now() - make_interval(days => $4::int)
-           OR posted_at >= now() - make_interval(days => $4::int))
+      AND COALESCE(posted_at, created_at) >= now() - make_interval(days => $4::int)
     ORDER BY id DESC
     LIMIT $5::int
 ), ins AS (
@@ -131,8 +131,7 @@ WHERE job_id IN (
     SELECT o.job_id
     FROM enrichment_outbox o
     JOIN jobs j ON j.id = o.job_id
-    WHERE NOT (j.created_at >= now() - make_interval(days => $1::int)
-               OR j.posted_at >= now() - make_interval(days => $1::int))
+    WHERE COALESCE(j.posted_at, j.created_at) < now() - make_interval(days => $1::int)
     LIMIT $2::int
 )`, s.maxAgeDays, enqueueChunk)
 		if err != nil {

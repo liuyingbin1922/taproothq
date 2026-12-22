@@ -119,7 +119,7 @@ services:
       EMBED_CONCURRENCY: "${EMBED_CONCURRENCY:-}"
       # Bounds one scheduled enrich run (seconds); unset = unbounded.
       ENRICH_MAX_RUN_SECONDS: "${ENRICH_MAX_RUN_SECONDS:-}"
-      # Enrich only jobs posted or crawled within N days (clears older queued entries).
+      # Enrich only jobs POSTED within N days (falls back to created_at if unposted; clears older entries).
       ENRICH_MAX_AGE_DAYS: "${ENRICH_MAX_AGE_DAYS:-}"
     mem_limit: 600m
     restart: unless-stopped
