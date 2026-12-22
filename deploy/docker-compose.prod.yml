@@ -117,6 +117,8 @@ services:
       EMBED_URL: "${EMBED_URL:-}"
       EMBED_API_KEY: "${EMBED_API_KEY:-}"
       EMBED_CONCURRENCY: "${EMBED_CONCURRENCY:-}"
+      # Bounds one scheduled enrich run (seconds); unset = unbounded.
+      ENRICH_MAX_RUN_SECONDS: "${ENRICH_MAX_RUN_SECONDS:-}"
     mem_limit: 600m
     restart: unless-stopped
 

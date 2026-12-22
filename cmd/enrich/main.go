@@ -10,6 +10,8 @@ import (
 	"errors"
 	"log"
 	"os"
+	"strconv"
+	"time"
 
 	"github.com/strelov1/freehire/internal/ai/enrich"
 	"github.com/strelov1/freehire/internal/platform/config"
@@ -61,9 +63,21 @@ func run() int {
 		publishProgress(promDir, progress.Completed())
 	}()
 
+	// ENRICH_MAX_RUN_SECONDS bounds one scheduled run so a scheduled cron entry cannot
+	// drain an entire backlog (or enqueue and spend a whole LLM budget in one go). Remaining
+	// outbox entries are picked up by the next run.
+	runCtx := ctx
+	if raw := os.Getenv("ENRICH_MAX_RUN_SECONDS"); raw != "" {
+		if secs, perr := strconv.Atoi(raw); perr == nil && secs > 0 {
+			var stop context.CancelFunc
+			runCtx, stop = context.WithTimeout(ctx, time.Duration(secs)*time.Second)
+			defer stop()
+		}
+	}
+
 	runner := enrich.Runner{Provider: provider, Store: newDBStore(pool, ecfg.IncludeNonTech), Progress: progress}
 
-	stats, err := runner.Run(ctx, enrich.RunOptions{
+	stats, err := runner.Run(runCtx, enrich.RunOptions{
 		TargetVersion:     enrich.Version,
 		Concurrency:       ecfg.Concurrency,
 		LeaseSeconds:      ecfg.LeaseSeconds,
@@ -77,7 +91,7 @@ func run() int {
 	// The tallies cannot decide this: the stop fails every entry in flight, and a long drain
 	// collects real failures too, so ExitCode would flag every stopped run. They are logged
 	// instead. A different error during the stop still fails the run.
-	if ctx.Err() != nil && (err == nil || errors.Is(err, context.Canceled)) {
+	if (runCtx.Err() != nil || ctx.Err() != nil) && (err == nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) {
 		log.Printf("enrich: stopped: enriched=%d failed=%d dead_lettered=%d: %v", stats.Enriched, stats.Failed, stats.DeadLettered, ctx.Err())
 		return 0
 	}

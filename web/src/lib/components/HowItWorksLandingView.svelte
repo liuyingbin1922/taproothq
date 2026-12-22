@@ -27,7 +27,7 @@
     </p>
     <div class="flex flex-wrap gap-3">
       <Button href={resolve('/jobs')} variant="primary" size="lg">Browse jobs</Button>
-      <Button href={resolve('/open')} variant="ghost" size="lg">See the live catalogue</Button>
+      <Button href={resolve('/jobs')} variant="ghost" size="lg">See the live catalogue</Button>
     </div>
   </header>
 
@@ -102,7 +102,7 @@
     </p>
     <div class="flex flex-wrap gap-3">
       <Button href={resolve('/jobs')} variant="primary">Browse jobs</Button>
-      <Button href={resolve('/open')} variant="ghost">See the live catalogue</Button>
+      <Button href={resolve('/jobs')} variant="ghost">See the live catalogue</Button>
     </div>
   </section>
 </article>

@@ -313,7 +313,7 @@
       {/each}
     </dl>
     <div class="mt-6">
-      {@render onward(resolve('/open'), 'Every number, live, with the endpoint behind it')}
+      {@render onward(resolve('/sources'), 'Every source, live, with its status')}
     </div>
   </section>
 {/if}

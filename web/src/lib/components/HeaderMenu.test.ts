@@ -56,13 +56,7 @@ describe('HeaderMenu desktop/mobile split', () => {
     expect(mobileBar).toContain('{@render authButton()}');
   });
 
-  it('renders Open immediately after About in the nav links', () => {
-    const aboutAt = SOURCE.indexOf('NAV.about.href');
-    const openAt = SOURCE.indexOf('NAV.open.href', aboutAt);
-    expect(openAt, 'expected an Open link after the About link').toBeGreaterThan(aboutAt);
-    const between = SOURCE.slice(SOURCE.indexOf('</a>', aboutAt), openAt);
-    // Nothing but whitespace/comments/attributes between the two menuitems — no
-    // other nav link sits between them.
-    expect(between).not.toContain('role="menuitem"');
+  it('does not render the removed Open page in the nav links', () => {
+    expect(SOURCE).not.toContain('NAV.open');
   });
 });

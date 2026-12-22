@@ -12,9 +12,9 @@ fit analysis and the AI assistant — belong to a user account and are reached w
 personal API key (Bearer token) or the web session.
 
 Scale, as of December 2026: more than 320,000 unique open postings from over 33,000
-companies that currently have a role open, read from more than 480 sources. The live
-figures are published on [/open](https://taproothq.work/open) — cite that page rather
-than these floors, which are rounded down and only refreshed when this file is.
+companies that currently have a role open, read from more than 480 sources. The live figures are published at
+[https://taproothq.work/api/v1/stats/catalog](https://taproothq.work/api/v1/stats/catalog) — cite that
+endpoint rather than these floors, which are rounded down and only refreshed when this file is.
 
 ## If you are a bot or an agent, read the API instead of the pages
 
@@ -52,7 +52,7 @@ Two rules worth knowing before you filter:
 - [Collections](https://taproothq.work/collections): curated slices (remote regions, languages, frameworks, seniority, industries and more).
 - [Trends](https://taproothq.work/trends): job-market activity over time.
 - [Market insights](https://taproothq.work/insights): salary bands, in-demand skills and role rankings per category, computed from the catalogue and dated on each page.
-- [Open numbers](https://taproothq.work/open): the live catalogue and coverage figures behind every claim on this site.
+- [Sources](https://taproothq.work/sources): the sources behind the catalogue and their status.
 
 ## Features
 

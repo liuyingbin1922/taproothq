@@ -8,12 +8,9 @@ import { describe, expect, it } from 'vitest';
 const SOURCE = readFileSync(join(import.meta.dirname, 'siteNav.ts'), 'utf8');
 
 describe('siteNav', () => {
-  it('has an Open entry targeting /open', () => {
-    expect(SOURCE).toMatch(/open:\s*\{\s*href:\s*'\/open',\s*label:\s*'Open'/);
+  it('does not include the removed Open page in NAV', () => {
+    expect(SOURCE).not.toContain("href: '/open'");
   });
-
-  // /open is a data page, reachable from the footer and the menu. The homepage row is
-  // the shortcut to the catalogue, and it is not one of those.
   //
   // How LONG that row may be is asserted in siteNav.spec.ts instead, against the real
   // imported value and beside the measurement that decides the number. It was a second

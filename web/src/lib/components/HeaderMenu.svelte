@@ -64,7 +64,6 @@
   // glyphs are lifted out of NAV here rather than spelled a second time.
   const matchesOn = matchesEnabled({ PUBLIC_MATCHES });
   const AboutIcon = NAV.about.icon;
-  const OpenIcon = NAV.open.icon;
 
   // The rest of the site. The two feature pages here are what the product DOES beyond
   // listing jobs, and until now nothing in this menu led to either of them — the
@@ -357,15 +356,6 @@
         >
           <AboutIcon class="size-4 shrink-0" />
           About
-        </a>
-        <a
-          href={resolve(NAV.open.href)}
-          role="menuitem"
-          onclick={() => (open = false)}
-          class={linkClass(NAV.open.href)}
-        >
-          <OpenIcon class="size-4 shrink-0" />
-          Open
         </a>
 
         <!-- Desktop-only: theme toggle inline at the end of the dropdown. Auth is

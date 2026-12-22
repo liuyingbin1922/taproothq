@@ -141,7 +141,6 @@ export const STATIC_PATHS = [
   // material — live catalogue figures (/open), market rollups (/trends), the API
   // reference — so they belong in the sitemap even though nothing links to some of
   // them from the feed.
-  '/open',
   // The market rollups. /analytics was reachable from the header menu and from
   // nowhere a crawler reads, the same gap /talent had.
   '/analytics',
@@ -161,9 +160,6 @@ export const STATIC_PATHS = [
   '/chatgpt',
   '/roast',
   '/contribute',
-  // The contributor showcase. The per-person profiles are NOT here — they come from
-  // the committed snapshot via contributorPaths(), the same way collections do.
-  '/contributors',
   '/status',
   // Named as the App Store listing's Support URL, so it must resolve and stay
   // indexable — a 404 there is a rejection.

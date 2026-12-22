@@ -53,7 +53,6 @@
       links: [
         { label: 'How it works', href: resolve('/how-it-works') },
         { label: 'Discussions', href: resolve('/discussions') },
-        { label: 'Blog', href: resolve('/blog') },
         { label: 'Insights', href: resolve('/insights') },
         { label: 'Compare hiring demand', href: resolve('/insights/compare') },
         { label: 'Salaries', href: resolve('/salaries') },
@@ -72,12 +71,10 @@
       title: 'Company',
       links: [
         { label: 'About', href: resolve('/about') },
-        { label: 'Open', href: resolve('/open') },
         { label: 'For companies', href: resolve('/for-companies') },
         { label: 'Contribute', href: resolve('/contribute') },
         // Next to Contribute rather than under Resources: the two are one thought —
         // here is how to help, and here is everyone who did.
-        { label: 'Contributors', href: resolve('/contributors') },
         { label: 'Submit a job', href: resolve('/submit') },
         // Next to Status rather than under Resources: the two answer neighbouring
         // questions — where the jobs come from, and whether we are still reading them.
