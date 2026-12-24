@@ -5,7 +5,7 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 # New and changed postings reach Meilisearch through the outbox.
 # Bounded batches keep Meili indexing memory bounded on 4GB hosts; shares lock file with worker.sh.
-*/5  * * * * ubuntu cd /srv/taproot && flock -xn /tmp/taproot-worker-search-drain.lock docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml exec -T -e SEARCH_DRAIN_MAX_PER_RUN=2500 -e SEARCH_DRAIN_BATCH_SIZE=1000 app /app/search-drain
+*/5  * * * * ubuntu cd /srv/taproot && flock -xn /tmp/taproot-worker-search-drain.lock docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml exec -T -e SEARCH_DRAIN_MAX_PER_RUN=2500 -e SEARCH_DRAIN_BATCH_SIZE=1000 app /app/search-drain >> /srv/taproot/logs/search-drain.log 2>&1
 
 # Live remote feeds: staggered hourly crawls.
 11   * * * * ubuntu /srv/taproot/worker.sh /app/ingest himalayas
