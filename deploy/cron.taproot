@@ -23,7 +23,6 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 47   2,8,14,20 * * * ubuntu FREE_INGEST_TIMEOUT=1500 FREE_INGEST_SWEEP_RESERVE=180 /srv/taproot/deploy/ingest-free.sh run jobnet >/dev/null 2>&1
 17   5,11,17,23 * * * ubuntu FREE_INGEST_TIMEOUT=1800 FREE_INGEST_SWEEP_RESERVE=180 /srv/taproot/deploy/ingest-free.sh run nofluffjobs >/dev/null 2>&1
 5    5 * * * ubuntu FREE_INGEST_TIMEOUT=2400 FREE_INGEST_SWEEP_RESERVE=240 /srv/taproot/deploy/ingest-free.sh run mycareersfuture >/dev/null 2>&1
-41   1 * * * ubuntu FREE_INGEST_TIMEOUT=1800 FREE_INGEST_SWEEP_RESERVE=180 /srv/taproot/deploy/ingest-free.sh run skipthedrive >/dev/null 2>&1
 53   2,14 * * * ubuntu FREE_INGEST_TIMEOUT=1800 FREE_INGEST_SWEEP_RESERVE=180 /srv/taproot/deploy/ingest-free.sh run hubstafftalent >/dev/null 2>&1
 
 # Nightly: close dead postings, recount company facets, publish public figures.

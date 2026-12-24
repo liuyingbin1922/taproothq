@@ -39,14 +39,16 @@ serializes them behind `/srv/taproot/run/free-ingest.lock`. Its cron schedule is
 - `jobtech` (every 4h, 72h change window, self-closing; measured ~11 min/run), `jobnet` (every 6h,
   full catalogue; measured ~23k jobs in ~11 min), `nofluffjobs` (every 6h, streamed listing +
   detail hydration), `mycareersfuture` (once daily, full paginated walk).
-- Slow paced boards on their own low-frequency slots so they never starve fast feeds:
-  `skipthedrive` (1 req/s pacing, daily) and `hubstafftalent` (6 s/req Cloudflare-safe pacing, twice daily).
-  Both need >=1800s budgets because the pipeline reserves write time out of `budget - reserve`.
+- Slow paced `hubstafftalent` on its own low-frequency slot (`53 2,14 * * *`) so it never starves fast
+  feeds; needs a >=1800s budget because its 6 s/req pacing makes listing + 120 details ~17 min and the
+  pipeline reserves write time out of `budget - reserve`.
+  `skipthedrive` is left unscheduled because its detail pages return HTTP 429 from this host's egress
+  IP (its list-only fallback produces body-less rows that search withholds).
 
 Logs go to `/srv/taproot/logs/free-ingest.log`. Sources whose endpoints refuse this host
 (HTTP 403 on Jobspresso, Jobgether and Remotli) are intentionally not scheduled — do not
 bypass their edge blocks. `remotedotcom` is left out because its RSC parser currently
-yields 0 listings on the live site.
+yields 0 listings on the live site, and `skipthedrive` because detail pages return HTTP 429.
 
 ## Keyed providers
 
