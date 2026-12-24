@@ -5,8 +5,6 @@
 # Usage:
 #   ingest-free.sh run <provider> [ingest args...]   # one run under a global lock
 #   ingest-free.sh batch-light                       # fast remote feeds
-#   ingest-free.sh batch-remote-a                    # remote boards group A
-#   ingest-free.sh batch-remote-b                    # remote boards group B
 #   ingest-free.sh eures-next                        # next EURES country in rotation
 set -u
 
@@ -43,7 +41,7 @@ one_run() {
   trap cleanup EXIT INT TERM
 
   log "start provider=$provider args=$* budget=${budget}s reserve=${reserve}s"
-  timeout --kill-after=20 "$((budget + 30))" \
+  timeout --kill-after=20 "$((budget + 180))" \
     $COMPOSE run --rm --no-deps -T \
       --name "$name" --entrypoint /app/ingest \
       -e "INGEST_RUN_TIMEOUT_SECONDS=$budget" \
@@ -57,7 +55,7 @@ one_run() {
 }
 
 cmd=${1:-}
-[ -n "$cmd" ] && shift || { echo "usage: ingest-free.sh run|batch-light|batch-remote-a|batch-remote-b|eures-next" >&2; exit 2; }
+[ -n "$cmd" ] && shift || { echo "usage: ingest-free.sh run|batch-light|eures-next" >&2; exit 2; }
 
 case "$cmd" in
   run)
@@ -65,19 +63,11 @@ case "$cmd" in
     one_run "$@"
     ;;
   batch-light)
-    one_run nodesk
-    one_run workingnomads
-    one_run justremote
-    ;;
-  batch-remote-a)
-    FREE_INGEST_TIMEOUT=1500 one_run remotedotcom
-    FREE_INGEST_TIMEOUT=1500 one_run skipthedrive
-    FREE_INGEST_TIMEOUT=1200 one_run flexprofessionals
-    ;;
-  batch-remote-b)
-    FREE_INGEST_TIMEOUT=1200 one_run crossover
-    FREE_INGEST_TIMEOUT=1200 one_run hubstafftalent
-    FREE_INGEST_TIMEOUT=1500 one_run remote100k
+    FREE_INGEST_TIMEOUT=360 one_run nodesk
+    FREE_INGEST_TIMEOUT=360 one_run workingnomads
+    FREE_INGEST_TIMEOUT=360 one_run justremote
+    FREE_INGEST_TIMEOUT=360 one_run crossover
+    FREE_INGEST_TIMEOUT=360 one_run flexprofessionals
     ;;
   eures-next)
     countries="at be bg hr cy cz dk ee fi fr de el hu is ie it lv li lt lu mt nl no pl pt ro sk si es se ch"
@@ -94,7 +84,7 @@ case "$cmd" in
     done
     echo "$(( (idx + 1) % total ))" > "$STATE_DIR/eures-index.tmp" && mv "$STATE_DIR/eures-index.tmp" "$STATE_DIR/eures-index"
     [ -n "$code" ] || exit 0
-    FREE_INGEST_TIMEOUT=1500 FREE_INGEST_SWEEP_RESERVE=300 one_run eures "--board=$code"
+    FREE_INGEST_TIMEOUT=1800 FREE_INGEST_SWEEP_RESERVE=300 one_run eures "--board=$code"
     ;;
   *)
     echo "unknown mode: $cmd" >&2

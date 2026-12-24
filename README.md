@@ -106,7 +106,7 @@ The single-host cron helpers (repo `worker.sh` and `deploy/`):
 
 - `worker.sh <binary> [args...]` (repo root) — runs a worker inside the running `app` container via `docker compose exec`.
 - `deploy/ingest-free.sh` — runs keyless feed crawls in **throwaway `compose run --rm` containers** with their own memory budget, a global `flock` so free-feed crawls never overlap each other, and bounded crawl/sweep timeouts. It covers:
-  - Remote boards: Remote OK, Remotive, Himalayas, Jobicy, We Work Remotely, Arbeitnow, NoDesk, Working Nomads, JustRemote, Remote.com, SkipTheDrive, FlexProfessionals, Crossover, Hubstaff Talent, Remote100k.
+  - Remote boards: Remote OK, Remotive, Himalayas, Jobicy, We Work Remotely, Arbeitnow, NoDesk, Working Nomads, JustRemote, SkipTheDrive, FlexProfessionals, Crossover, Hubstaff Talent, Remote100k.
   - Public national / regional feeds (keyless): **EURES** (EU/EFTA, rotated one country per run so the 31-country cycle completes in under 24 hours), **Jobtech** (Sweden's Arbetsförmedlingen stream), **Jobnet** (Denmark), **NoFluffJobs** (Poland/CEE IT), **MyCareersFuture** (Singapore).
 - `deploy/ingest-aggregators.sh` — runs every keyed aggregator whose credential is set in `.env` (Adzuna, Jooble, Careerjet, USAJobs, Reed, France Travail, WhatJobs). Providers without keys are skipped silently.
 

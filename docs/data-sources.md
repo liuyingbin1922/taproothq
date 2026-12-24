@@ -31,17 +31,22 @@ No credential is needed for these providers; they are seeded as active rows in `
 serializes them behind `/srv/taproot/run/free-ingest.lock`. Its cron schedule is versioned in
 `deploy/cron.taproot` (installed to `/etc/cron.d/taproot`):
 
-- `batch-light` (hourly): `nodesk`, `workingnomads`, `justremote`.
+- `batch-light` (hourly): `nodesk`, `workingnomads`, `justremote`, `crossover`, `flexprofessionals`.
 - `eures-next` (hourly): one EURES country per tick, rotating through all 31 covered countries
-  (EU/EFTA). Each country is an IT-scoped, full-board listing.
-- `batch-remote-a` / `batch-remote-b` (alternating every 2 hours): `remotedotcom`,
-  `skipthedrive`, `flexprofessionals` and `crossover`, `hubstafftalent`, `remote100k`.
-- `jobtech` (every 4h, 72h change window, self-closing), `jobnet` (every 6h, full catalogue),
-  `nofluffjobs` (every 6h, streamed listing + detail hydration), `mycareersfuture` (twice daily).
+  (EU/EFTA). Each country is an IT-scoped, full-board listing (30 min budget covers initial
+  detail hydration of large countries such as NL, ~10k jobs in ~10 min).
+- `remote100k` (every 4h, sitemap + posting pages; withholds stale closes on unreadable pages).
+- `jobtech` (every 4h, 72h change window, self-closing; measured ~11 min/run), `jobnet` (every 6h,
+  full catalogue; measured ~23k jobs in ~11 min), `nofluffjobs` (every 6h, streamed listing +
+  detail hydration), `mycareersfuture` (twice daily).
+- Slow paced boards on their own low-frequency slots so they never starve fast feeds:
+  `skipthedrive` (1 req/s pacing, daily) and `hubstafftalent` (6 s/req Cloudflare-safe pacing, twice daily).
+  Both need >=1800s budgets because the pipeline reserves write time out of `budget - reserve`.
 
 Logs go to `/srv/taproot/logs/free-ingest.log`. Sources whose endpoints refuse this host
 (HTTP 403 on Jobspresso, Jobgether and Remotli) are intentionally not scheduled — do not
-bypass their edge blocks.
+bypass their edge blocks. `remotedotcom` is left out because its RSC parser currently
+yields 0 listings on the live site.
 
 ## Keyed providers
 
