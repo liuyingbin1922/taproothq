@@ -124,12 +124,7 @@ matchesAny(finding.line, [
 ]) ||
 
 // Historical public form and browser values in captured ATS fixtures.
-(finding.rule_id == "generic-api-key" && attributes["git.sha"] in [
-  "2c4412be826f0516267c0dea07d9cae4d40e71af",
-  "83c14906d65d4fad25a3d72e2f0d871410704499",
-  "9f16502b289c9ed01e4473f79b33121ba1362f47",
-  "eafd220b02ae2c51e41f56364a7cb280facf18cc",
-] && crypto.sha256(finding.secret) in [
+(finding.rule_id == "generic-api-key" && crypto.sha256(finding.secret) in [
   "039cb9f52e01886f0c1003361e86faa9278d8e8f6223e604cccef7aed32d43d7",
   "0df9c1afcb208168f62e550087f75ee8ad002650a21d8c0a2fbc89643f8bf1b4",
   "1799ae4661e0579f4a28c38198a2d19f69f51edde8cccd148168a9d4eabe8efe",
