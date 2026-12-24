@@ -12,7 +12,7 @@ adding another agent framework.
 
 ## Priority 1: make verification trustworthy
 
-The original [verification stack](../../.agents/skills/verify-taproot/stack.sh)
+The original verification stack (`stack.sh`, no longer in tree)
 recorded only Git HEAD when building the API. A dirty Go edit could leave the
 running binary stale while `doctor` still passed. Journeys also shared temporary
 spec and evidence paths, so concurrent runs could overwrite or delete each

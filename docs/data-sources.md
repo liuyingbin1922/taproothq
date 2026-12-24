@@ -21,6 +21,28 @@ docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml exec -T a
 is set. The adapters' page budgets assume four runs a day, so do not schedule them more
 often than that.
 
+## Keyless free feeds
+
+No credential is needed for these providers; they are seeded as active rows in `boards`
+(one `board = ''` row for boardless feeds, one country-code row per country for `eures`).
+
+`deploy/ingest-free.sh` runs them in throwaway containers (`docker compose run --rm --no-deps
+--entrypoint /app/ingest ...`) so a crawl never shares the API container's memory limit, and
+serializes them behind `/srv/taproot/run/free-ingest.lock`. Its cron schedule is versioned in
+`deploy/cron.taproot` (installed to `/etc/cron.d/taproot`):
+
+- `batch-light` (hourly): `nodesk`, `workingnomads`, `justremote`.
+- `eures-next` (hourly): one EURES country per tick, rotating through all 31 covered countries
+  (EU/EFTA). Each country is an IT-scoped, full-board listing.
+- `batch-remote-a` / `batch-remote-b` (alternating every 2 hours): `remotedotcom`,
+  `skipthedrive`, `flexprofessionals` and `crossover`, `hubstafftalent`, `remote100k`.
+- `jobtech` (every 4h, 72h change window, self-closing), `jobnet` (every 6h, full catalogue),
+  `nofluffjobs` (every 6h, streamed listing + detail hydration), `mycareersfuture` (twice daily).
+
+Logs go to `/srv/taproot/logs/free-ingest.log`. Sources whose endpoints refuse this host
+(HTTP 403 on Jobspresso, Jobgether and Remotli) are intentionally not scheduled — do not
+bypass their edge blocks.
+
 ## Keyed providers
 
 | Provider | Where to get a key | Env vars | Board shape | How to add it |

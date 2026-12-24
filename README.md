@@ -1,344 +1,196 @@
-<div align="center">
-
 # Taproot
 
-<!-- The tagline is a deliberate subtitle under the title, so it skips a heading level. -->
-### Every job, straight from the source.
+**The search engine for remote & visa-sponsoring tech jobs — plus the workspace to apply to them.**
 
-**Open-source job search, CV tailoring, application tracking and an agent — in one product.**
+[**taproothq.work**](https://taproothq.work) · [Browse jobs](https://taproothq.work/jobs) · [Pricing](https://taproothq.work/pricing) · [API docs](https://taproothq.work/docs/api) · [Sources](https://taproothq.work/sources) · [Architecture](docs/architecture.md)
 
-[Quick start](#quick-start) · [Features](docs/features.md) · [Architecture](docs/architecture.md) · [API](#api) · [Contributing](CONTRIBUTING.md)
+Taproot aggregates tech and remote roles from company applicant-tracking systems (ATS), official public employment services, and job boards, deduplicates them into one catalogue, and pairs search with CV tailoring, application tracking, alerts, a browser extension, and an AI assistant.
 
-</div>
+## Why Taproot
 
-## Why Taproot?
+- **Direct from employers and public feeds.** Listings come from company career pages on Workday, Greenhouse, Lever, Ashby, SmartRecruiters and dozens more ATS platforms, plus national employment feeds and remote job boards. Every posting links back to its original apply destination and keeps its source attribution.
+- **One normalized, deduplicated schema.** Cross-postings of the same role are collapsed into a canonical job, with faceted filters for region, work mode, seniority, skills and salary built on curated dictionaries rather than guesses.
+- **Built for cross-border candidates.** Remote-friendly roles, visa-sponsorship signals and timezone/region filters surface opportunities outside a candidate's home market.
+- **Find, apply and track in one place.** Search, alerts and saved boards are free. Paid tiers add AI CV tailoring, fit analysis, an assistant that knows your CV, form-filling autofill, and background auto-apply within your plan limits.
+- **Open HTTP API and MCP.** Public job reads need no API key, and agents can search and act through the built-in MCP endpoint at `/api/v1/mcp`.
 
-- **Straight from the source.** Every listing is crawled directly from a company's
-  own ATS — Workday, Greenhouse, Lever, Ashby, iCIMS and a long tail of others — and
-  links to the original posting. No recruiter reposts, no aggregator middlemen, no
-  dead links.
-- **One schema, deduplicated.** The same role posted to three boards collapses into
-  one entry: every posting is normalized into a single shape and deduplicated on a
-  stable key.
-- **Search that understands jobs.** Faceted full-text search over region, work mode,
-  seniority, skills and salary — derived from curated dictionaries, never guessed.
-- **Actually open.** MIT-licensed and self-hostable, pipeline and data both in the
-  open. Adding a company is one row in the board catalog
-  ([how](#adding-a-source)).
-- **Yours to build on.** A clean HTTP API, a CLI, Telegram and Feishu/Lark digests, and a whole
-  workspace on top of the catalogue — see [Beyond the catalogue](#beyond-the-catalogue).
-  Use the hosted site, run your own, or build on top.
+## Plans
 
-Aggregating **4.9M+ unique live postings** from **700,000+ companies** across
-**168 ATS platforms**, a long tail of aggregators and direct feeds, and **97
-Telegram channels** — **437 sources** in all, see [Sources](#sources) for the full
-breakdown. Reposts of one job across boards are collapsed, so every figure here is
-what [taproot.jobs/jobs](https://taproot.jobs/jobs?utm_source=github&utm_medium=readme&utm_campaign=stats) actually shows.
+Prices are in USD and billed through Stripe Checkout. Manage or cancel a subscription from the billing portal on the site.
 
-## Free and Pro
+| Tier | Price | What you get |
+| --- | --- | --- |
+| **Free** | $0 | Full job search and filters, saved searches, email alerts, application tracking board, public API |
+| **Pro** | **$5/month** or **$50/year** | Higher/unlimited AI quotas for CV tailoring, cover letters, match analysis, assistant, mail replies and auto-apply |
+| **Ultra** | **$19/month** or **$190/year** | Larger monthly quotas across every paid AI feature |
 
-[taproot.jobs](https://taproot.jobs/?utm_source=github&utm_medium=readme&utm_campaign=plans) is free for finding and tracking a job,
-for good: every posting and every filter, AI search, alerts by email, Telegram, Feishu/Lark and
-push, the application board, the inbox that sorts employer replies, and search from
-ChatGPT, Claude or any agent over MCP.
+Exact per-feature limits and price IDs are served live by `GET /api/v1/plans` and listed on [taproothq.work/pricing](https://taproothq.work/pricing).
 
-**Pro — $5/month** adds the AI that does the applying with you:
+## Features
 
-- **CV tailoring for each vacancy**, with a cover letter — it invents nothing
-- **The AI assistant**, unlimited
-- **The browser extension fills application forms** for you
-- **Auto-apply in the background**, within a daily limit
-
-Cancel any time; not what you expected — email within 14 days for a refund.
-**[See plans →](https://taproot.jobs/pricing?utm_source=github&utm_medium=readme&utm_campaign=plans)**
-
-> If taproot saves you time — or you just like the idea of jobs straight from the
-> source — a ⭐ helps other people find it.
-
-## Beyond the catalogue
-
-Finding the posting is half the problem. The other half — writing the CV,
-sending it, and knowing what happened to it — is built on the same data, in the
-same repository, under the same licence.
-
-| | |
+| Area | What it covers |
 | --- | --- |
-| **Find** | Faceted search, curated collections, saved searches with email/Telegram/Feishu digests, shared boards, market analytics, the ghost-job signal |
-| **Apply** | CV builder with ATS-safe PDF templates, deterministic CV↔vacancy scoring, AI fit analysis, CV tailoring that invents nothing, tracer links, referrals |
-| **Track** | An application board with stages, a mail inbox that links recruiter replies to the application they answer, an append-only event ledger, reminders |
-| **Ask** | An in-process agent with five presets — chat, browse, profile, CV tailoring, interview rehearsal — with no shell and no minted credential |
-| **Build on** | A keyless public API, a [CLI](https://github.com/strelov1/freehire-cli), an [MCP server](https://github.com/strelov1/freehire-mcp) for Claude Desktop and Claude Code, a form-filling browser extension, ChatGPT Actions |
+| **Find** | Faceted full-text search, curated company/job collections, saved searches with email/Telegram/Feishu digests, market analytics |
+| **Apply** | CV builder with ATS-safe PDF templates, deterministic CV↔vacancy scoring, AI fit analysis, CV tailoring, cover letters, referrals |
+| **Track** | Application board with stages, employer reply inbox linked to applications, append-only event timeline, reminders, auto-apply rules |
+| **Assistant & tools** | In-app assistant (chat, job browse, profile, CV tailoring, interview rehearsal), Chrome side-panel extension with form autofill, browser-tool relay |
+| **Integrate** | Keyless public REST API, built-in MCP endpoint, Stripe subscriptions and promos |
 
-**[Full feature reference → `docs/features.md`](docs/features.md)** — what each one
-does, where it lives in the tree, and which need an LLM endpoint configured.
+Further reading: [feature reference](docs/features.md) · [architecture](docs/architecture.md).
 
 ## Stack
 
-- **Go** + [Fiber v2](https://gofiber.io/) — HTTP server
-- **PostgreSQL** + [pgvector](https://github.com/pgvector/pgvector) — storage, filtering, semantic embeddings
-- **[sqlc](https://sqlc.dev/)** — type-safe DB access from SQL (no ORM)
-- **[Meilisearch](https://www.meilisearch.com/)** — full-text and faceted job search
-- **[langchaingo](https://github.com/tmc/langchaingo)** — LLM access over any OpenAI-compatible endpoint (no vendor baked in)
-- **[Bifrost](https://github.com/maximhq/bifrost)** — LLM gateway: per-user virtual keys, cross-provider fallback, spend tracking
-- **[Langfuse](https://langfuse.com/)** — LLM call tracing and observability
-- **[SvelteKit](https://kit.svelte.dev/) 2** (Svelte 5 runes) + **Tailwind 4** — the server-rendered frontend under `web/`
-- **Redis** — rate limiting and realtime fan-out · **S3-compatible object storage** — CVs, headshots, previews
-- **[Prometheus](https://prometheus.io/)** (via the node_exporter textfile collector) + **[Grafana](https://grafana.com/)** — metrics and dashboards for the ingest/LLM infrastructure
-- **Docker Compose** — local development
+- **Go** + [Fiber v2](https://gofiber.io/) — HTTP API and background workers (`cmd/server` and `cmd/*`)
+- **PostgreSQL** + **pgvector** — primary storage, relational filtering and vector chunks; [sqlc](https://sqlc.dev/) for typed SQL
+- **[Meilisearch](https://www.meilisearch.com/)** — full-text and faceted job search, fed by a transactional outbox
+- **SvelteKit 3** (Svelte 5 runes, Tailwind CSS 4, `adapter-node`) — server-rendered frontend in `web/`
+- **Shared design system** (`design-system/`) — design tokens (Taproot green palette) and components shared by `web/` and `extension/`
+- **Redis** — rate limiting, caches and pub/sub · **S3-compatible object storage** — CVs, headshots and generated PDFs
+- **OpenAI-compatible LLM client** (`langchaingo`, optional Bifrost gateway + Langfuse tracing) — DeepSeek and other OpenAI-compatible endpoints work via `LLM_BASE_URL`
+- **Docker Compose** — local stack and single-host production overlay
 
-## Quick start
+## Quick start (local)
+
+Requirements: Docker (with Compose) or Podman Compose, plus Go 1.27+ and Node/pnpm via [mise](https://mise.jdx.dev/) if you want to run tests or binaries directly on the host.
 
 ```bash
-make up        # build + start the whole stack in Docker:
-               # api, web, postgres, meilisearch, redis, s3
+cp .env.example .env        # edit JWT_SECRET at minimum
+make up                     # docker compose up --build -d: app, web, postgres, meilisearch, redis, s3
 curl localhost:8080/health
 curl localhost:8080/api/v1/jobs
 ```
 
-Migrations are applied automatically on first Postgres volume init
-(the `migrations/` folder is mounted into `/docker-entrypoint-initdb.d`).
-Changing a migration does not re-apply to an existing volume. `make migrate`
-upgrades databases with recorded migration history. For older initdb volumes
-without that history, follow the transition below before upgrading. Recreating
-the volume with `docker compose down -v && make up` deletes its data.
+- Web UI: `http://localhost:8090` (`WEB_HOST_PORT` overrides the host port; `HIRE_HOST_PORT` overrides the API host port, default `8080`).
+- Migrations run on first Postgres volume initialization (`migrations/` mounted into `/docker-entrypoint-initdb.d`). To apply new migrations to an existing database, run `make migrate` (or the `/app/migrate` binary inside the app image) before restarting the server.
 
-If port 8080 is already taken, pick another host port:
+### Local development without rebuilding containers
 
 ```bash
-HIRE_HOST_PORT=8090 make up
+mise run db:up              # shared Postgres, create and migrate this checkout
+mise exec -- make run       # API server on host, reading checkout DATABASE_URL
+pnpm --dir design-system install
+pnpm --dir web install && pnpm --dir web dev
 ```
 
-## Local development
+The Vite dev server proxies `/api` to the backend so auth cookies stay same-origin. `web/` resolves `design-system` through a `link:` symlink — install `design-system` dependencies before `web` or `extension`.
+
+## Configuration
+
+All configuration comes from environment variables (see [`.env.example`](.env.example)). Optional integrations stay disabled when their credentials are unset.
+
+| Area | Variables |
+| --- | --- |
+| Core | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN`, `COOKIE_SECURE`, `MEILI_URL`, `MEILI_MASTER_KEY`, `REDIS_URL`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` |
+| OAuth sign-in | `OAUTH_GOOGLE_CLIENT_ID` / `OAUTH_GOOGLE_CLIENT_SECRET`, `OAUTH_GITHUB_CLIENT_ID` / `OAUTH_GITHUB_CLIENT_SECRET` (also LinkedIn, WeChat, Apple — setup notes in [docs/oauth-setup.md](docs/oauth-setup.md)) |
+| LLM / AI | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (any OpenAI-compatible endpoint; used by `enrich`, match analysis, CV tailoring and the assistant) |
+| Email | `SMTP_URL` (e.g. `smtps://user:pass@host:465` or Resend SMTP), `NOTIFY_EMAIL_FROM` |
+| Billing (Stripe) | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_IDS` (Pro), `STRIPE_ULTRA_PRICE_IDS` (Ultra), `STRIPE_AUTOMATIC_TAX` |
+| Keyed job feeds | `ADZUNA_APP_ID` / `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `CAREERJET_API_KEY` / `CAREERJET_USER_IP`, `USAJOBS_API_KEY`, `REED_API_KEY`, `FRANCE_TRAVAIL_CLIENT_ID` / `FRANCE_TRAVAIL_CLIENT_SECRET`, `WHATJOBS_PUBLISHER_IDS` |
+| Ingest budgets | `INGEST_RUN_TIMEOUT_SECONDS`, `INGEST_SWEEP_RESERVE_SECONDS`, `ENRICH_MAX_RUN_SECONDS`, `ENRICH_MAX_AGE_DAYS` |
+
+Never commit `.env` or live credentials.
+
+## Data sources & scheduling
+
+The API server only serves HTTP. Crawling, LLM enrichment, search indexing, lifecycle sweeps and billing reconciliation run as **run-once worker binaries** (`ls cmd/`), typically launched from cron:
 
 ```bash
-mise run db:up           # shared Postgres, create and migrate this checkout
-mise exec -- make run    # server on host, reads checkout DATABASE_URL
+go run ./cmd/ingest himalayas        # crawl one provider's boards and upsert jobs
+go run ./cmd/search-drain            # push outbox writes into Meilisearch
+go run ./cmd/enrich                  # LLM-enrich recent postings (needs LLM_*)
+go run ./cmd/liveness                # close dead postings
+go run ./cmd/reindex                 # full Meilisearch rebuild from Postgres
 ```
 
-Copy `.env.example` to `.env` and adjust as needed. `JWT_SECRET` is required for
-the server to start; OAuth and LLM credentials are optional (the features they
-gate stay disabled when unset).
+The single-host cron helpers (repo `worker.sh` and `deploy/`):
 
-Compose uses the shared `hire` project: `make up` starts the full stack and
-`make down` removes its containers for every checkout. For checkout-specific
-work, use `mise run db:up`, then `mise exec -- make run`, `mise exec -- make psql`
-or `mise exec -- make migrate`. These commands share the checkout environment
-from `scripts/dev-env.sh`; migrations already recorded are skipped.
+- `worker.sh <binary> [args...]` (repo root) — runs a worker inside the running `app` container via `docker compose exec`.
+- `deploy/ingest-free.sh` — runs keyless feed crawls in **throwaway `compose run --rm` containers** with their own memory budget, a global `flock` so free-feed crawls never overlap each other, and bounded crawl/sweep timeouts. It covers:
+  - Remote boards: Remote OK, Remotive, Himalayas, Jobicy, We Work Remotely, Arbeitnow, NoDesk, Working Nomads, JustRemote, Remote.com, SkipTheDrive, FlexProfessionals, Crossover, Hubstaff Talent, Remote100k.
+  - Public national / regional feeds (keyless): **EURES** (EU/EFTA, rotated one country per run so the 31-country cycle completes in under 24 hours), **Jobtech** (Sweden's Arbetsförmedlingen stream), **Jobnet** (Denmark), **NoFluffJobs** (Poland/CEE IT), **MyCareersFuture** (Singapore).
+- `deploy/ingest-aggregators.sh` — runs every keyed aggregator whose credential is set in `.env` (Adzuna, Jooble, Careerjet, USAJobs, Reed, France Travail, WhatJobs). Providers without keys are skipped silently.
 
-For an older Compose database without migration history, `make migrate` refuses
-to run: the migration runner would otherwise mark every current file as applied,
-including pending changes. First identify the Git commit whose migration files
-were last applied to that database. With `DATABASE_URL` targeting that database,
-baseline only that known set, then apply the current files:
+**Live production catalogue figures** always come from the rollup snapshot, not hardcoded numbers: `GET /api/v1/stats/catalog` for totals and `GET /api/v1/sources` (or [taproothq.work/sources](https://taproothq.work/sources)) for per-source counts.
 
-```bash
-applied_commit=<commit-whose-migrations-are-already-applied>
-baseline_dir=$(mktemp -d)
-git archive "$applied_commit" migrations | tar -x -C "$baseline_dir"
-go run ./cmd/migrate -baseline -dir "$baseline_dir/migrations"
-rm -rf "$baseline_dir"
-make migrate
-```
+### Adding a source
 
-Do not guess the applied commit or baseline the current directory. If the
-applied set is unknown, recover it from the database's setup records or recreate
-a disposable development database after preserving any data you need.
+- **Add a company board:** submit it through the site's board-contribution form, or run:
+  ```bash
+  go run ./cmd/add-board --provider=greenhouse --board=acme --company="Acme" --apply
+  ```
+  The provider must exist in the adapter registry (`internal/ingest/sources`) and boardless feeds take an empty `--board`.
+- **Add an adapter:** implement `Source` in `internal/ingest/sources` (or a family package such as `sources/aggregators`), register it in `sources.All`, keep source attribution (`sourceId` / `sourceUrl`), and add a fixture-based test. Board IDs and company slugs belong in the `boards` catalog, never hardcoded in adapter code.
 
-## Commands
-
-```bash
-make help      # list all commands
-make sqlc      # regenerate code from SQL (via Docker, no local sqlc needed)
-make tidy      # go mod tidy
-make psql      # local psql at DATABASE_URL
-make reindex   # rebuild the Meilisearch index from Postgres
-make migrate   # apply pending versioned migrations at DATABASE_URL
-pnpm xhs:draft # draft a Xiaohongshu post from the public job API
-```
-
-`pnpm xhs:draft` reads `GET /api/v1/jobs` (no token), writes `data/xhs-draft.md`
-and never publishes. Point it at a running instance with `--api=`, and use
-`--web=` so job links open the SPA instead of the API host:
-
-```bash
-pnpm xhs:draft --api=http://localhost:8080 --web=https://taproot.jobs --limit=5 --topic=海外远程技术岗
-```
-
-## Workers
-
-The server only serves the API. Everything else — crawling, enrichment, indexing,
-notifications — is a standalone, run-once worker meant for cron: it crawls or
-drains its queue and exits. `ls cmd/` for the full list; the ones you are most
-likely to run:
-
-```bash
-go run ./cmd/migrate       # apply pending migrations (run before deploying code that reads new schema)
-go run ./cmd/ingest greenhouse  # crawl one provider's catalog boards and upsert jobs (also via INGEST_PROVIDER)
-go run ./cmd/enrich        # drain the enrichment queue (LLM); needs LLM_* config
-go run ./cmd/embed         # drain the semantic queue into pgvector chunks
-go run ./cmd/search-drain  # push queued job writes into the live search index (run every 1-2 min)
-go run ./cmd/reindex       # rebuild the Meilisearch index from Postgres (full swap)
-go run ./cmd/tg-ingest     # crawl the active channels in telegram_channels
-go run ./cmd/tg-extract    # LLM-extract vacancies from crawled Telegram posts
-go run ./cmd/capture-apply-form  # fetch queued postings' ATS application forms
-go run ./cmd/backfill-derive     # re-derive every deterministic column — facets, fingerprints,
-                                 # slugs — in one keyset pass (follow with make reindex)
-```
-
-Every worker needs `DATABASE_URL` and exits non-zero on failure. No worker
-hard-deletes jobs; the lifecycle only soft-closes them.
-
-## Layout
+## Repository layout
 
 ```
-cmd/                 entry points: server + the standalone workers above
-migrations/          SQL schema (source for both sqlc and initdb)
-web/                 the SvelteKit frontend
-extension/           the Chrome side-panel extension
-design-system/       shared tokens and components, linked into web/ and extension/
-internal/            ~130 domain packages; the load-bearing ones:
-  config/            env configuration
-  database/ db/      pgxpool pool; generated sqlc code + queries/*.sql
-  handler/           HTTP handlers
-  auth/              auth primitives (JWT cookie, API keys) + OAuth sign-in
-  sources/           source adapters (greenhouse / lever / adzuna / …) + registry
-  boardcatalog/      the board catalog: which company crawls on which ATS, under what board id
-  pipeline/          ingest runner (fetch → normalize → dedup → upsert)
-  linksource/        resolves outbound job links found in Telegram posts
-  telegram/          Telegram-channel crawl + LLM vacancy extraction
-  enrich/            typed AI-enrichment contract + queue-draining runner
-  search/ searchdrain/  Meilisearch indexing and query; incremental drain of the write queue
-  embed/             semantic chunk embeddings into pgvector
-  location/ classify/ skilltag/  the curated facet dictionaries — never guess, emit nothing
-  ghost/             the posting-reality signal behind "is this job real?"
-  jobview/           the single public wire shape of a job
-  cv/ cvedit/        structured CVs + PDF rendering; cvedit is their only writer
-  experience/        durable employments + evidence atoms behind every CV claim
-  cvmatch/ matchanalysis/  deterministic CV↔vacancy score; the LLM fit analysis on top
-  applyform/         captured ATS application forms, in the platform's own vocabulary
-  userjob/ appevent/ per-user tracking (view / apply / save / stages) + the event ledger
-  inbox/             recruiter mail → classify → link to an application
-  assistant/         the in-process agent: turn loop, tools, transcripts
-  browsertools/      relays tool frames between the agent and the browser extension
-  referral/ collections/  employee referrals; curated company tags
-  llm/ llmkey/       provider-agnostic LLM client + per-user spend attribution
+cmd/                 server (built as /app/hire) + standalone workers (ingest, enrich, search-drain, ...)
+migrations/          versioned SQL migrations (sqlc source + Postgres init)
+openapi/ typespec/   HTTP API contract and TypeSpec inputs (generated code is never hand-edited)
+internal/
+  api/               HTTP handlers and route wiring
+  job/               job domain, dedupe identity, public wire shape
+  search/            Meilisearch indexing and query layer, outbox drain
+  ingest/            sources/ (adapters), boardcatalog/, pipeline/ (fetch -> normalize -> upsert -> sweep)
+  identity/          accounts, auth, OAuth/phone sign-in, Stripe billing, promo codes
+  candidate/         CV builder (cv, cvedit), match scoring (cvmatch, matchanalysis), fit analysis
+  application/       application tracking, auto-apply, mailbox ingestion and reply linking
+  engage/            alerts, digests and notifications
+  ai/                LLM enrichment, embeddings, the in-app assistant
+  dict/              curated location, skill, seniority and language dictionaries
+  platform/          config, DB pool and sqlc code, LLM client, storage, worker bootstrap
+web/                 SvelteKit 3 SSR frontend (proxies /api same-origin via nginx)
+design-system/       shared tokens and Svelte components
+extension/           browser extension (WXT / Manifest V3 side panel + form autofill)
+deploy/              production compose overlay, cron scripts and rollback helper
+docs/                architecture, feature reference, deployment and agent docs
 ```
-
-## Architecture
-
-How the pieces fit together — the crawl-to-search topology, what each directory
-above is for, and walkthroughs of the three main flows (finding a job, tailoring a
-CV, the in-app assistant), plus the auth model, notifications and the job
-lifecycle: **[docs/architecture.md](docs/architecture.md)**.
-
-It is the map; the per-package `AGENTS.md` files it links to are the territory.
 
 ## API
 
-The catalogue is served over a public, keyless HTTP API — `GET
-https://taproot.jobs/api/v1/jobs` needs no credential. All responses use
-`{"data": ...}` (single), `{"data": ..., "meta": {...}}` (lists), or
-`{"error": msg}`; jobs and companies are addressed by their public slug.
+Public job reads need no token:
 
-**Full reference — every endpoint, its parameters, auth mode and the whole
-search-filter vocabulary: [taproot.jobs/docs/api](https://taproot.jobs/docs/api?utm_source=github&utm_medium=readme&utm_campaign=api).**
+```bash
+curl "https://taproothq.work/api/v1/jobs?q=golang&remote=true&limit=10"
+```
 
-## Sources
+Responses use `{"data": ...}` for single objects, `{"data": ..., "meta": {...}}` for lists, and `{"error": msg}` on failure. Jobs and companies are addressed by public slug. Full parameter and filter documentation: **[taproothq.work/docs/api](https://taproothq.work/docs/api)** (OpenAPI spec: `openapi/api.openapi.json`).
 
-Snapshot of 2026-10-30 — **4,785,488 unique open postings** across **701,972
-companies**, from **421 sources**; **400** of them carry a posting today. Counts are
-unique open postings: a job reposted on several boards is counted once (the
-per-kind sums below run slightly higher, since a posting two sources carry is
-counted under each). Every source is one of three kinds:
+MCP and account-mutating endpoints require authentication; keep API tokens and OAuth secrets server-side.
 
-- **ATS platforms** — one adapter per multi-tenant applicant-tracking system,
-  each serving many companies (Workday, Greenhouse, Lever, iCIMS…).
-  **160 platforms with postings · 3,827,693 open postings.**
-- **Aggregators & job boards** — third-party feeds that republish many
-  companies' postings (Adzuna, trudvsem, himalayas, **97 Telegram channels**…).
-  **179 with postings · 937,728 open postings.**
-- **Company career sites** — direct single-company feeds crawled from a
-  company's own careers page (Amazon, Apple, Google, Yandex, Sber…).
-  **58 feeds with postings · 25,350 open postings.**
+## Production deployment (single host)
 
-A source's kind is not configuration but a property of the adapter's own Go type,
-so `internal/ingest/sources` classifies every provider without a network call.
+For a small VPS (tested on 2 vCPU / 4 GB RAM / 60 GB disk, Singapore), use the production overlay on top of the base compose file:
 
-Full per-source breakdown — every source with its own open-jobs count — lives on
-its own page: [docs/sources.md](docs/sources.md), and always current at
-[taproot.jobs/sources](https://taproot.jobs/sources?utm_source=github&utm_medium=readme&utm_campaign=sources).
+```bash
+# On the server, with .env populated and secrets set (POSTGRES_PASSWORD, JWT_SECRET, Stripe, SMTP/LLM...):
+docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml build app web
+docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml run --rm --no-deps --entrypoint /app/migrate app
+docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d
+```
 
-## Adding a source
-
-Adding a company is one row in the `boards` catalog — `company` + `provider` +
-`board` — added through the "contribute a board" form on the site, or by a curator
-with `go run ./cmd/add-board --provider=… --board=… --company=… --apply`. Adding an
-ATS platform is a new adapter in `internal/ingest/sources` plus one line in
-`sources.All` — every adapter speaks the same `Source` interface, and a board is
-validated against the registry when it enters the catalog, before any crawl.
-
-For most companies the platform is already supported, so adding them is just one
-catalog row. Only when a company runs on an ATS we don't cover yet does it need a
-new provider (a new adapter). Either way, if you want a source added,
-**start by [opening an issue](https://github.com/strelov1/freehire/issues)** — name
-the company and its careers URL, and we'll confirm whether it's a one-line add or a
-new provider before any code.
-
-## Frontend
-
-A server-rendered SvelteKit 3 app (Svelte 5 runes, Tailwind 4, `adapter-node`)
-lives under `web/` and consumes the API same-origin; a dev Vite proxy forwards
-`/api` to the backend. Shared tokens and components come from the sibling
-`design-system/` package — install it before building `web/` or `extension/`,
-since it is symlinked, not copied. See [web/AGENTS.md](web/AGENTS.md).
+The overlay caps container memory (`app` 600m, `web` 500m, `db` 1200m, `meilisearch` 1500m) so one container cannot take down the host. Bind public ports to loopback and terminate TLS with Caddy or nginx in front of `web`; set `WEB_ORIGIN` / `FRONTEND_ORIGIN` to `https://taproothq.work` (or your own domain) before building `web` because SvelteKit bakes the origin into canonical URLs, sitemap and JSON-LD at build time. Full runbook: [docs/deploy.md](docs/deploy.md).
 
 ## Browser extension
 
-A Chrome extension puts the job-application agent in a side panel next to
-whatever posting you're on: it reads the page when you ask it something, shows
-a deterministic skill-coverage match against your taproot profile, and can
-fill the application form for you. Source lives under `extension/`
-([extension/AGENTS.md](extension/AGENTS.md)).
+The browser extension (`extension/`) opens a side panel next to any supported ATS posting: match score against your Taproot CV, autofill of application fields, and assistant tools. It fills forms on request — the user reviews and submits.
 
-**[Install the browser extension →](https://taproot.jobs/features/extension)**
+## Tests and checks
 
-## Contributing
+```bash
+sh scripts/heavy.sh go test ./...   # Go tests (queued per machine)
+pnpm --dir web test                 # SvelteKit unit/cluster tests
+pnpm --dir design-system test       # design-system vitest
+pnpm --dir extension test           # extension vitest
+python3 scripts/check-local.py --base origin/main --run
+```
 
-**Contributions are welcome, and issues and PRs are open to everyone.** No
-allowlist, no approval step — open one.
-
-The easiest way to help is to **add a source**: submit a board through the
-"contribute a board" form on the site, or send a new adapter in
-`internal/ingest/sources`. Missing a company you would apply to? Contributing its
-board takes a URL, and it is the single most useful thing you can send.
-
-Questions and half-formed ideas are equally welcome in
-[Discussions](https://github.com/strelov1/freehire/discussions) — no need to
-polish them into an issue first. For anything large, an issue up front saves you
-from building the wrong thing, but nothing stops you from just opening the PR.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks CI runs and
-[AGENTS.md](AGENTS.md) for the architecture and conventions.
-
-<a href="https://github.com/strelov1/freehire/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=strelov1/freehire" alt="Contributors" />
-</a>
-
-## Star History
-
-<a href="https://star-history.com/#strelov1/freehire&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=strelov1/freehire&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=strelov1/freehire&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=strelov1/freehire&type=Date" />
-  </picture>
-</a>
+CI runs backend unit/integration tests, web/design-system/extension checks, generated-code consistency (`sqlc` / TypeSpec), migration guards and contract fuzzing. Keep `go.mod` packages behind `scripts/heavy.sh` when running in parallel on one machine.
 
 ## Security
 
-Found a vulnerability? Report it privately — see [SECURITY.md](SECURITY.md). Do
-not open a public issue for security-sensitive reports.
+Report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Do not open public issues for security-sensitive findings.
 
-## License
+## License & attribution
 
-[MIT](LICENSE)
+Taproot is released under the [MIT License](LICENSE). The codebase builds on the freehire open-source project (MIT, © freehire contributors; see [LICENSE](LICENSE) and [NOTICE](NOTICE)) and is maintained at [liuyingbin1922/taproothq](https://github.com/liuyingbin1922/taproothq).

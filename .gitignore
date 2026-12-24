@@ -263,3 +263,7 @@ extension/*.zip
 /data/hf-jobs/
 .schemathesis/
 /sweep-recruiter-contacts
+
+# Runtime state and logs written by local/deploy scripts
+/run/
+/logs/

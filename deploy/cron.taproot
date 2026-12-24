@@ -1,0 +1,48 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Install at /etc/cron.d/taproot (mode 0644, root:root).
+
+# New and changed postings reach Meilisearch through the outbox.
+*/5  * * * * ubuntu /srv/taproot/worker.sh /app/search-drain
+
+# Live remote feeds: staggered hourly crawls.
+11   * * * * ubuntu /srv/taproot/worker.sh /app/ingest himalayas
+21   * * * * ubuntu /srv/taproot/worker.sh /app/ingest remoteok
+31   * * * * ubuntu /srv/taproot/worker.sh /app/ingest remotive
+41   * * * * ubuntu /srv/taproot/worker.sh /app/ingest jobicy
+51   * * * * ubuntu /srv/taproot/worker.sh /app/ingest arbeitnow
+3    */2 * * * ubuntu /srv/taproot/worker.sh /app/ingest weworkremotely
+
+# Keyless free feeds via deploy/ingest-free.sh: throwaway containers, global flock,
+# bounded run budgets. Output goes to /srv/taproot/logs/free-ingest.log.
+8    * * * * ubuntu /srv/taproot/deploy/ingest-free.sh batch-light >/dev/null 2>&1
+18   * * * * ubuntu /srv/taproot/deploy/ingest-free.sh eures-next >/dev/null 2>&1
+27   */4 * * * ubuntu /srv/taproot/deploy/ingest-free.sh batch-remote-a >/dev/null 2>&1
+27   1,5,9,13,17,21 * * * ubuntu /srv/taproot/deploy/ingest-free.sh batch-remote-b >/dev/null 2>&1
+7    */4 * * * ubuntu FREE_INGEST_TIMEOUT=1200 /srv/taproot/deploy/ingest-free.sh run jobtech >/dev/null 2>&1
+47   2,8,14,20 * * * ubuntu FREE_INGEST_TIMEOUT=1800 /srv/taproot/deploy/ingest-free.sh run jobnet >/dev/null 2>&1
+17   5,11,17,23 * * * ubuntu FREE_INGEST_TIMEOUT=1800 /srv/taproot/deploy/ingest-free.sh run nofluffjobs >/dev/null 2>&1
+53   6,18 * * * ubuntu FREE_INGEST_TIMEOUT=2400 /srv/taproot/deploy/ingest-free.sh run mycareersfuture >/dev/null 2>&1
+
+# Nightly: close dead postings, recount company facets, publish public figures.
+23   3 * * * ubuntu /srv/taproot/worker.sh /app/liveness
+41   3 * * * ubuntu /srv/taproot/worker.sh /app/recount-companies
+43   3 * * * ubuntu /srv/taproot/worker.sh /app/rollup-stats
+45   3 * * * ubuntu /srv/taproot/worker.sh /app/rollup-facets
+
+# Weekly full index rebuild (hours on two cores).
+7    4 * * 0 ubuntu /srv/taproot/worker.sh /app/reindex
+37   4 * * 0 ubuntu /srv/taproot/worker.sh /app/reindex-companies
+
+# Reconcile what webhook delivery lost (subscriptions, referrals, sponsored).
+0    * * * * ubuntu /srv/taproot/worker.sh /app/billing-sync
+
+# Keyed aggregators (Adzuna, Jooble, ...): runs only the ones whose key is in .env.
+15 */6 * * * ubuntu /srv/taproot/deploy/ingest-aggregators.sh >> /srv/taproot/ingest-aggregators.log 2>&1
+
+# Refresh curated company collections before the weekly reindex.
+40 3 * * 0 ubuntu /srv/taproot/worker.sh /app/import-collections
+
+# LLM enrichment of recent postings (budget-bounded).
+35   * * * * ubuntu /srv/taproot/worker.sh /app/enrich
