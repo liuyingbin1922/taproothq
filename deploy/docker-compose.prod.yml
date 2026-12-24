@@ -39,6 +39,11 @@ services:
       # host. Set POSTGRES_PASSWORD in .env; the app's DATABASE_URL below follows it.
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
     mem_limit: 1200m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "2"
     restart: unless-stopped
 
   meilisearch:
@@ -52,6 +57,11 @@ services:
       MEILI_MAX_INDEXING_MEMORY: 768MiB
       MEILI_MAX_INDEXING_THREADS: "1"
     mem_limit: 1500m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "2"
     restart: unless-stopped
 
   redis:
@@ -124,8 +134,18 @@ services:
       # Enrich only jobs POSTED within N days (falls back to created_at if unposted; clears older entries).
       ENRICH_MAX_AGE_DAYS: "${ENRICH_MAX_AGE_DAYS:-}"
     mem_limit: 600m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "2"
     restart: unless-stopped
 
   web:
     mem_limit: 500m
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "2"
     restart: unless-stopped
