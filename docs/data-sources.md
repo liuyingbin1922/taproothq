@@ -38,7 +38,7 @@ serializes them behind `/srv/taproot/run/free-ingest.lock`. Its cron schedule is
 - `remote100k` (every 4h, sitemap + posting pages; withholds stale closes on unreadable pages).
 - `jobtech` (every 4h, 72h change window, self-closing; measured ~11 min/run), `jobnet` (every 6h,
   full catalogue; measured ~23k jobs in ~11 min), `nofluffjobs` (every 6h, streamed listing +
-  detail hydration), `mycareersfuture` (twice daily).
+  detail hydration), `mycareersfuture` (once daily, full paginated walk).
 - Slow paced boards on their own low-frequency slots so they never starve fast feeds:
   `skipthedrive` (1 req/s pacing, daily) and `hubstafftalent` (6 s/req Cloudflare-safe pacing, twice daily).
   Both need >=1800s budgets because the pipeline reserves write time out of `budget - reserve`.
