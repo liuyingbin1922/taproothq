@@ -31,7 +31,7 @@ one_run() {
     return 0
   fi
 
-  safe=$(echo "$provider" | tr -c 'a-z0-9' '-')
+  safe=$(printf '%s' "$provider" | tr -c 'a-z0-9' '-')
   name="taproot-free-${safe}-$$"
   cleanup() {
     docker rm -f "$name" >/dev/null 2>&1 || true

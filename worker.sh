@@ -7,6 +7,6 @@ set -e
 cd "${TAPROOT_DIR:-/srv/taproot}"
 
 bin=${1:?usage: worker.sh /app/<worker> [args...]}
-key=$(basename "$bin" | tr -c 'a-zA-Z0-9_.-' '_')
+key=$(printf '%s' "$(basename "$bin")" | tr -c 'a-zA-Z0-9_.-' '_')
 exec flock -xn "/tmp/taproot-worker-${key}.lock" \
   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml exec -T app "$@"
