@@ -180,10 +180,10 @@ Two things bite here:
 
 - **`ENV=production` requires `COOKIE_SECURE=true`** and a `JWT_SECRET` of at
   least 32 bytes; the server validates both and refuses to boot otherwise.
-- **The outbound apply link is a hard-coded constant.** `internal/job/outboundurl`
-  builds every redirect as `https://taproot.jobs/api/v1/go/<slug>`. If the site is
-  served on another domain, that link points at a host you do not own — change the
-  constant (one line, then rebuild `app`) or serve the site on that domain.
+- **Set `OUTBOUND_ORIGIN` to your own domain.** Outbound apply redirects
+  (`/api/v1/go/<slug>`) are built on `OUTBOUND_ORIGIN` (or `WEB_ORIGIN`); leaving it
+  unset falls back to the code's default brand origin, which a self-hosted deployment
+  does not own.
 
 For Google sign-in, register `https://<domain>/api/v1/auth/oauth/google/callback`
 as the redirect URI. It is derived from `FRONTEND_ORIGIN`, so the two must agree.
@@ -193,6 +193,18 @@ fixed brand origin, so a self-hosted site that is not that domain must set
 `OUTBOUND_ORIGIN` to its own public origin or the Apply button leads users to a host
 the operator does not own. A value that is not a bare absolute http(s) URL is ignored
 and the brand domain is used.
+
+**Meilisearch prerequisite (`editDocumentsByFunction`)**: `search-drain` marks closed
+and duplicate documents in place via Meilisearch's `documents/edit` route. On every new
+Meilisearch data volume, enable that experimental flag once (persisted in `data.ms`); without
+it every deletion wave fails with HTTP 400 `feature_not_enabled` and outbox rows back up.
+Use the loopback port from `MEILI_HOST_PORT` (`7700` by default):
+
+```bash
+MK=$(grep -E '^MEILI_MASTER_KEY=' .env | tail -1 | cut -d= -f2-)
+curl -s -X PATCH -H "Authorization: Bearer $MK" -H "Content-Type: application/json" \
+  -d '{"editDocumentsByFunction": true}' http://127.0.0.1:${MEILI_HOST_PORT##*:}/experimental-features
+```
 
 **Account mail** (email verification, password reset) needs a transport and a sender:
 

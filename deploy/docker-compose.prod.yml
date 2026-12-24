@@ -42,6 +42,8 @@ services:
     restart: unless-stopped
 
   meilisearch:
+    # One-time per data volume: enable editDocumentsByFunction via PATCH /experimental-features
+    # (see docs/deploy.md). search-drain uses it to mark closed/duplicate jobs in place.
     environment:
       MEILI_ENV: production
       MEILI_NO_ANALYTICS: "true"
