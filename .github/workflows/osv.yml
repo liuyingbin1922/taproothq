@@ -2,8 +2,6 @@ name: osv
 on:
   pull_request:
     branches: [main]
-  schedule:
-    - cron: '41 6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
