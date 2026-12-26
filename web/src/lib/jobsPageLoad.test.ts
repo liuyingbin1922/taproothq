@@ -25,10 +25,15 @@ describe('jobs page search validation', () => {
     });
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
-  it('defaults bare feed to tech postings unless is_tech is explicitly set', async () => {
+  it('redirects a bare feed URL to tech roles and keeps explicit is_tech values', async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [], meta: { total: 0 } }));
-    const url = new URL('https://taproot.test/jobs?is_tech=non_tech');
-    const res = await load({ url, fetch: fetchImpl, request: new Request(url) } as unknown as Parameters<typeof load>[0]);
+    const bare = new URL('https://taproot.test/jobs');
+    await expect(load({ url: bare, fetch: fetchImpl, request: new Request(bare) } as unknown as Parameters<typeof load>[0])).rejects.toMatchObject({
+      status: 307,
+      location: '/jobs?is_tech=tech',
+    });
+    const nonTech = new URL('https://taproot.test/jobs?is_tech=non_tech');
+    const res = await load({ url: nonTech, fetch: fetchImpl, request: new Request(nonTech) } as unknown as Parameters<typeof load>[0]);
     expect(res).toMatchObject({ filterParams: 'is_tech=non_tech' });
   });
 
@@ -46,7 +51,7 @@ describe('jobs page search validation', () => {
 
     await expect(load(event('go OR rust', fetchImpl))).resolves.toMatchObject({
       initial: { items: [], total: 0 },
-      filterParams: 'q=go+OR+rust&is_tech=tech',
+      filterParams: 'q=go+OR+rust',
       pageNumber: 1,
     });
   });

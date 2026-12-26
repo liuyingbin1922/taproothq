@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { ApiError } from '#lib/api.js';
 import { serverApi } from '#lib/server/api.js';
 import { pageExists, pageOffset, pageWithinWindow, parsePage } from '#lib/pagination.js';
@@ -21,10 +21,10 @@ export const load: PageServerLoad = async ({ url, fetch, request }) => {
   // `page` addresses the feed rather than filtering it; the API would ignore it,
   // and leaving it in would make it part of what the client seeds its filters from.
   params.delete('page');
-  // Bare /jobs defaults to tech postings (the national employment feeds carry many
-  // non-tech roles); any explicit is_tech value from the URL wins and is removable
-  // from the filter chip in the sidebar.
-  if (!params.has('is_tech')) params.set('is_tech', 'tech');
+  // Bare /jobs lands on the tech-roles view: redirect so the address bar, the store and
+  // the server search all carry is_tech=tech. Clearing the chip writes the URL through
+  // shallow replaceState (no server load re-run), so it never bounces back here.
+  if (url.searchParams.size === 0) redirect(307, '/jobs?is_tech=tech');
 
   // Serve the page the URL asks for, so the <a href> pagination under the feed
   // leads somewhere: each of those links has to render its own rows.
