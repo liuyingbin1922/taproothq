@@ -55,7 +55,7 @@ one_run() {
 }
 
 cmd=${1:-}
-[ -n "$cmd" ] && shift || { echo "usage: ingest-free.sh run|batch-light|eures-next" >&2; exit 2; }
+[ -n "$cmd" ] && shift || { echo "usage: ingest-free.sh run|batch-light|eures-next|ats-next" >&2; exit 2; }
 
 case "$cmd" in
   run)
@@ -85,6 +85,18 @@ case "$cmd" in
     echo "$(( (idx + 1) % total ))" > "$STATE_DIR/eures-index.tmp" && mv "$STATE_DIR/eures-index.tmp" "$STATE_DIR/eures-index"
     [ -n "$code" ] || exit 0
     FREE_INGEST_TIMEOUT=1800 FREE_INGEST_SWEEP_RESERVE=300 one_run eures "--board=$code"
+    ;;
+  ats-next)
+    prov=${1:?provider}
+    shards=${2:-4}
+    case "$shards" in ''|*[!0-9]*|0) echo "shards must be a positive integer" >&2; exit 2 ;; esac
+    sf="$STATE_DIR/ats-shard-$prov"
+    idx=0
+    [ -f "$sf" ] && idx=$(cat "$sf" 2>/dev/null || echo 0)
+    case "$idx" in ''|*[!0-9]*) idx=0 ;; esac
+    cur=$((idx % shards))
+    echo "$(( (cur + 1) % shards ))" > "$sf.tmp" && mv "$sf.tmp" "$sf"
+    FREE_INGEST_TIMEOUT=${ATS_TIMEOUT:-1800} one_run "$prov" "--shard=$cur/$shards"
     ;;
   *)
     echo "unknown mode: $cmd" >&2

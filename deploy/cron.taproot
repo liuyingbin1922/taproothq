@@ -45,5 +45,14 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Refresh curated company collections before the weekly reindex.
 40 3 * * 0 ubuntu /srv/taproot/worker.sh /app/import-collections
 
+# ATS company boards (greenhouse / lever / ashby): rotate one shard per tick under the
+# same global flock as other free feeds so crawls never pile up on the 4GB host.
+23   */3 * * * ubuntu /srv/taproot/deploy/ingest-free.sh ats-next greenhouse 4 >/dev/null 2>&1
+51   */3 * * * ubuntu /srv/taproot/deploy/ingest-free.sh ats-next ashby 4 >/dev/null 2>&1
+33   2,8,14,20 * * * ubuntu /srv/taproot/deploy/ingest-free.sh ats-next lever 2 >/dev/null 2>&1
+
+# Saved-search email alerts and daily digests (worker.sh flock prevents overlap).
+*/15 * * * * ubuntu /srv/taproot/worker.sh /app/notify >> /srv/taproot/logs/notify.log 2>&1
+
 # LLM enrichment of recent postings (budget-bounded).
 35   * * * * ubuntu /srv/taproot/worker.sh /app/enrich
