@@ -96,7 +96,7 @@ case "$cmd" in
     case "$idx" in ''|*[!0-9]*) idx=0 ;; esac
     cur=$((idx % shards))
     echo "$(( (cur + 1) % shards ))" > "$sf.tmp" && mv "$sf.tmp" "$sf"
-    FREE_INGEST_TIMEOUT=${ATS_TIMEOUT:-1800} one_run "$prov" "--shard=$cur/$shards"
+    FREE_INGEST_TIMEOUT=${ATS_TIMEOUT:-1800} one_run "$prov" "--shard=$((cur + 1))/$shards"
     ;;
   *)
     echo "unknown mode: $cmd" >&2
