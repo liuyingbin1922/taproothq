@@ -46,9 +46,10 @@ type domainCacheItem struct {
 // browser never talks to a third-party favicon service directly. A 404 tells the
 // client's EntityLogo to draw its initials monogram instead.
 type logoProxy struct {
-	pool       *pgxpool.Pool
-	http       *http.Client
-	faviconURL func(domain string) string
+	pool               *pgxpool.Pool
+	http               *http.Client
+	faviconURL         func(domain string) string
+	fallbackFaviconURL func(domain string) string
 
 	mu      sync.Mutex
 	images  map[string]logoCacheItem
@@ -60,7 +61,10 @@ func registerLogoProxy(api fiber.Router, pool *pgxpool.Pool) {
 		pool: pool,
 		http: safehttp.NewClient(logoFetchTimeout),
 		faviconURL: func(domain string) string {
-			return "https://www.google.com/s2/favicons?sz=128&domain=" + url.QueryEscape(domain)
+			return "https://icons.duckduckgo.com/ip3/" + domain + ".ico"
+		},
+		fallbackFaviconURL: func(domain string) string {
+			return "https://www.google.com/s2/favicons?domain=" + url.QueryEscape(domain) + "&sz=128"
 		},
 		images:  make(map[string]logoCacheItem),
 		domains: make(map[string]domainCacheItem),
@@ -194,6 +198,15 @@ func addDirectAndInferred(urls []string, add func(string)) {
 	}
 }
 
+var commonSourceDomains = map[string]string{
+	"himalayas": "himalayas.app", "greenhouse": "greenhouse.io", "lever": "lever.co",
+	"ashby": "ashbyhq.com", "remoteok": "remoteok.com", "remotive": "remotive.com",
+	"jobicy": "jobicy.com", "arbeitnow": "arbeitnow.com", "weworkremotely": "weworkremotely.com",
+	"workday": "workday.com", "smartrecruiters": "smartrecruiters.com", "jobtech": "jobtechdev.se",
+	"jobnet": "jobnet.dk", "eures": "europa.eu", "mycareersfuture": "mycareersfuture.gov.sg",
+	"nofluffjobs": "nofluffjobs.com", "builtin": "builtin.com", "jobstash": "jobstash.xyz",
+}
+
 func (p *logoProxy) domainCandidates(ctx context.Context, name, hint string) []string {
 	if d := cleanLogoDomain(hint); d != "" {
 		return []string{d}
@@ -207,6 +220,9 @@ func (p *logoProxy) domainCandidates(ctx context.Context, name, hint string) []s
 	p.mu.Unlock()
 
 	list, cacheable := p.lookupDomains(ctx, name)
+	if src, ok := commonSourceDomains[strings.ToLower(strings.TrimSpace(name))]; ok {
+		list = append([]string{src}, list...)
+	}
 	if cacheable {
 		p.mu.Lock()
 		if len(p.domains) >= logoMaxCacheItems {
@@ -230,26 +246,36 @@ func (p *logoProxy) fetchIcon(domain string) (data []byte, ctype string, ok bool
 	}
 	p.mu.Unlock()
 
-	ctx, cancel := context.WithTimeout(context.Background(), logoFetchTimeout)
-	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, p.faviconURL(domain), nil)
-	if err == nil {
-		req.Header.Set("User-Agent", "taproot-logo-proxy/1.0")
-		var resp *http.Response
-		resp, err = p.http.Do(req)
+	urls := []string{p.faviconURL(domain)}
+	if p.fallbackFaviconURL != nil {
+		urls = append(urls, p.fallbackFaviconURL(domain))
+	}
+	for _, u := range urls {
+		ctx, cancel := context.WithTimeout(context.Background(), logoFetchTimeout)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 		if err == nil {
-			defer resp.Body.Close()
-			if resp.StatusCode == http.StatusOK {
-				ctype = resp.Header.Get("Content-Type")
-				if i := strings.IndexByte(ctype, ';'); i >= 0 {
-					ctype = strings.TrimSpace(ctype[:i])
-				}
-				b, readErr := io.ReadAll(io.LimitReader(resp.Body, logoMaxBytes+1))
-				if readErr == nil && len(b) > 0 && len(b) <= logoMaxBytes &&
-					strings.HasPrefix(ctype, "image/") && !bytesIsHTML(b) {
-					data, ok = b, true
+			req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; TaprootLogo/1.0)")
+			resp, doErr := p.http.Do(req)
+			if doErr == nil {
+				if resp.StatusCode == http.StatusOK {
+					ct := resp.Header.Get("Content-Type")
+					if i := strings.IndexByte(ct, ';'); i >= 0 {
+						ct = strings.TrimSpace(ct[:i])
+					}
+					b, readErr := io.ReadAll(io.LimitReader(resp.Body, logoMaxBytes+1))
+					resp.Body.Close()
+					if readErr == nil && len(b) > 0 && len(b) <= logoMaxBytes &&
+						strings.HasPrefix(ct, "image/") && !bytesIsHTML(b) {
+						data, ctype, ok = b, ct, true
+					}
+				} else {
+					resp.Body.Close()
 				}
 			}
+		}
+		cancel()
+		if ok {
+			break
 		}
 	}
 
