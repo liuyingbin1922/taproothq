@@ -38,7 +38,7 @@ type logoCacheItem struct {
 }
 
 type domainCacheItem struct {
-	domain  string
+	list    []string
 	expires time.Time
 }
 
@@ -85,31 +85,39 @@ func cleanLogoDomain(raw string) string {
 	return d
 }
 
-func (p *logoProxy) lookupDomain(ctx context.Context, name string) (string, bool) {
+func (p *logoProxy) lookupDomains(ctx context.Context, name string) ([]string, bool) {
 	if p.pool == nil {
-		return "", false
+		return nil, false
 	}
 	slug := normalize.CompanySlug(name)
 	if slug == "" {
-		return "", false
+		return nil, false
 	}
+	var out []string
+	seen := map[string]bool{}
+	add := func(d string) {
+		if d != "" && !seen[d] && len(out) < 4 {
+			seen[d] = true
+			out = append(out, d)
+		}
+	}
+
 	var raw string
 	err := p.pool.QueryRow(ctx, `
 		SELECT COALESCE(NULLIF(domains[1], ''), company_info->>'feed_website', '')
 		FROM companies WHERE slug = $1 LIMIT 1`, slug).Scan(&raw)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return "", false
+		return nil, false
 	}
-	if d := cleanLogoDomain(raw); d != "" {
-		return d, true
-	}
+	add(cleanLogoDomain(raw))
 
 	rows, err := p.pool.Query(ctx, `
-		SELECT url FROM jobs
-		WHERE company_slug = $1 AND closed_at IS NULL AND url <> ''
-		LIMIT 8`, slug)
+		SELECT COALESCE(NULLIF(application_url, ''), url)
+		FROM jobs
+		WHERE company_slug = $1 AND closed_at IS NULL AND COALESCE(NULLIF(application_url, ''), url) <> ''
+		LIMIT 16`, slug)
 	if err != nil {
-		return "", false
+		return out, true
 	}
 	defer rows.Close()
 	var urls []string
@@ -119,7 +127,8 @@ func (p *logoProxy) lookupDomain(ctx context.Context, name string) (string, bool
 			urls = append(urls, u)
 		}
 	}
-	return domainFromJobURLs(urls), true
+	addDirectAndInferred(urls, add)
+	return out, true
 }
 
 var nonEmployerHostSuffixes = []string{
@@ -129,8 +138,8 @@ var nonEmployerHostSuffixes = []string{
 	"remoteok.com", "weworkremotely.com", "jobicy.com", "arbeitnow.com", "europa.eu",
 	"jobnet.dk", "jobtechdev.se", "nofluffjobs.com", "mycareersfuture.gov.sg",
 	"linkedin.com", "indeed.com", "t.me", "telegram.org", "google.com", "gmail.com",
-	"job-boards.greenhouse.io", "jobs.eu.lever.co", "applytojob.com", "recruiterbox.com",
-	"talent.com", "jooble.org", "adzuna.com", "whatjobs.com", "ziprecruiter.com",
+	"applytojob.com", "recruiterbox.com", "talent.com", "jooble.org", "adzuna.com",
+	"whatjobs.com", "ziprecruiter.com",
 }
 
 var twoPartSuffixes = map[string]bool{
@@ -139,7 +148,11 @@ var twoPartSuffixes = map[string]bool{
 	"co.nz": true, "co.za": true, "com.br": true, "com.mx": true, "com.tr": true,
 }
 
-func domainFromJobURLs(urls []string) string {
+var wdTenantRE = regexp.MustCompile(`^https://([a-z0-9-]+)\.wd\d+\.myworkdayjobs\.com`)
+var himalayasSlugRE = regexp.MustCompile(`^https://himalayas\.app/companies/([a-z0-9-]+)/`)
+
+func addDirectAndInferred(urls []string, add func(string)) {
+	var inferred []string
 	for _, raw := range urls {
 		u, err := url.Parse(strings.TrimSpace(raw))
 		if err != nil || u.Hostname() == "" {
@@ -153,50 +166,56 @@ func domainFromJobURLs(urls []string) string {
 				break
 			}
 		}
-		if skip {
+		if !skip {
+			for _, pre := range []string{"careers.", "jobs.", "apply.", "job."} {
+				host = strings.TrimPrefix(host, pre)
+			}
+			labels := strings.Split(host, ".")
+			if len(labels) >= 2 {
+				n := 2
+				if len(labels) >= 3 && twoPartSuffixes[strings.Join(labels[len(labels)-2:], ".")] {
+					n = 3
+				}
+				add(cleanLogoDomain(strings.Join(labels[len(labels)-n:], ".")))
+			}
 			continue
 		}
-		for _, pre := range []string{"careers.", "jobs.", "apply.", "job."} {
-			host = strings.TrimPrefix(host, pre)
-		}
-		labels := strings.Split(host, ".")
-		if len(labels) < 2 {
-			continue
-		}
-		n := 2
-		if len(labels) >= 3 && twoPartSuffixes[strings.Join(labels[len(labels)-2:], ".")] {
-			n = 3
-		}
-		candidate := strings.Join(labels[len(labels)-n:], ".")
-		if d := cleanLogoDomain(candidate); d != "" {
-			return d
+		if m := wdTenantRE.FindStringSubmatch(strings.ToLower(raw)); m != nil && len(m[1]) >= 4 {
+			inferred = append(inferred, m[1]+".com")
+		} else if m := himalayasSlugRE.FindStringSubmatch(strings.ToLower(raw)); m != nil {
+			s := strings.ReplaceAll(m[1], "-", "")
+			if len(s) >= 4 {
+				inferred = append(inferred, s+".com")
+			}
 		}
 	}
-	return ""
+	for _, d := range inferred {
+		add(d)
+	}
 }
 
-func (p *logoProxy) domainFor(ctx context.Context, name, hint string) (string, bool) {
+func (p *logoProxy) domainCandidates(ctx context.Context, name, hint string) []string {
 	if d := cleanLogoDomain(hint); d != "" {
-		return d, true
+		return []string{d}
 	}
 	key := strings.ToLower(name)
 	p.mu.Lock()
 	if it, ok := p.domains[key]; ok && time.Now().Before(it.expires) {
 		p.mu.Unlock()
-		return it.domain, true
+		return it.list
 	}
 	p.mu.Unlock()
 
-	d, cacheable := p.lookupDomain(ctx, name)
+	list, cacheable := p.lookupDomains(ctx, name)
 	if cacheable {
 		p.mu.Lock()
 		if len(p.domains) >= logoMaxCacheItems {
 			p.domains = make(map[string]domainCacheItem, 256)
 		}
-		p.domains[key] = domainCacheItem{domain: d, expires: time.Now().Add(logoDomainCacheTTL)}
+		p.domains[key] = domainCacheItem{list: list, expires: time.Now().Add(logoDomainCacheTTL)}
 		p.mu.Unlock()
 	}
-	return d, true
+	return list
 }
 
 func (p *logoProxy) fetchIcon(domain string) (data []byte, ctype string, ok bool) {
@@ -257,11 +276,16 @@ func (p *logoProxy) get(c *fiber.Ctx) error {
 	if name == "" || len(name) > 120 {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
-	domain, _ := p.domainFor(c.UserContext(), name, c.Query("domain"))
-	if domain == "" {
-		return c.SendStatus(fiber.StatusNotFound)
+	candidates := p.domainCandidates(c.UserContext(), name, c.Query("domain"))
+	var data []byte
+	var ctype string
+	ok := false
+	for _, d := range candidates {
+		if b, ct, found := p.fetchIcon(d); found {
+			data, ctype, ok = b, ct, true
+			break
+		}
 	}
-	data, ctype, ok := p.fetchIcon(domain)
 	if !ok {
 		return c.SendStatus(fiber.StatusNotFound)
 	}

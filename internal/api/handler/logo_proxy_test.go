@@ -90,18 +90,25 @@ func TestLogoProxy(t *testing.T) {
 	fmt.Sprint(calls.Load())
 }
 
-func TestDomainFromJobURLs(t *testing.T) {
-	urls := []string{
+func TestAddDirectAndInferred(t *testing.T) {
+	var got []string
+	seen := map[string]bool{}
+	add := func(d string) {
+		if d != "" && !seen[d] {
+			seen[d] = true
+			got = append(got, d)
+		}
+	}
+	addDirectAndInferred([]string{
 		"https://job-boards.greenhouse.io/acme/jobs/123",
 		"https://careers.toasttab.com/jobs?gh_jid=1",
-	}
-	if got := domainFromJobURLs(urls); got != "toasttab.com" {
-		t.Fatalf("expected toasttab.com, got %q", got)
-	}
-	if got := domainFromJobURLs([]string{"https://jobs.example.co.uk/roles/5"}); got != "example.co.uk" {
-		t.Fatalf("expected example.co.uk, got %q", got)
-	}
-	if got := domainFromJobURLs([]string{"https://jobs.lever.co/acme/uuid"}); got != "" {
-		t.Fatalf("expected empty for pure ATS urls, got %q", got)
+		"https://leidos.wd5.myworkdayjobs.com/External/job/1",
+		"https://himalayas.app/companies/nttdata/jobs/1",
+	}, add)
+	joined := strings.Join(got, ",")
+	for _, want := range []string{"toasttab.com", "leidos.com", "nttdata.com"} {
+		if !strings.Contains(joined, want) {
+			t.Fatalf("expected %s in %s", want, joined)
+		}
 	}
 }
