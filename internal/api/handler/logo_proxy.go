@@ -20,10 +20,10 @@ import (
 )
 
 const (
-	logoFetchTimeout   = 5 * time.Second
+	logoFetchTimeout   = 10 * time.Second
 	logoMaxBytes       = 300 << 10
 	logoImageCacheTTL  = 24 * time.Hour
-	logoMissCacheTTL   = 20 * time.Minute
+	logoMissCacheTTL   = 3 * time.Minute
 	logoDomainCacheTTL = 24 * time.Hour
 	logoMaxCacheItems  = 4096
 )
@@ -59,7 +59,7 @@ type logoProxy struct {
 func registerLogoProxy(api fiber.Router, pool *pgxpool.Pool) {
 	p := &logoProxy{
 		pool: pool,
-		http: safehttp.NewClient(logoFetchTimeout),
+		http: safehttp.NewClient(15 * time.Second),
 		faviconURL: func(domain string) string {
 			return "https://icons.duckduckgo.com/ip3/" + domain + ".ico"
 		},
@@ -184,11 +184,11 @@ func addDirectAndInferred(urls []string, add func(string)) {
 			}
 			continue
 		}
-		if m := wdTenantRE.FindStringSubmatch(strings.ToLower(raw)); m != nil && len(m[1]) >= 4 {
+		if m := wdTenantRE.FindStringSubmatch(strings.ToLower(raw)); m != nil && len(m[1]) >= 3 {
 			inferred = append(inferred, m[1]+".com")
 		} else if m := himalayasSlugRE.FindStringSubmatch(strings.ToLower(raw)); m != nil {
 			s := strings.ReplaceAll(m[1], "-", "")
-			if len(s) >= 4 {
+			if len(s) >= 3 {
 				inferred = append(inferred, s+".com")
 			}
 		}
