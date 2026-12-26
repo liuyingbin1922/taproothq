@@ -93,18 +93,86 @@ func (p *logoProxy) lookupDomain(ctx context.Context, name string) (string, bool
 	if slug == "" {
 		return "", false
 	}
-	var domain string
+	var raw string
 	err := p.pool.QueryRow(ctx, `
-		SELECT domains[1] FROM companies
-		WHERE slug = $1 AND cardinality(domains) > 0 AND domains[1] <> ''
-		LIMIT 1`, slug).Scan(&domain)
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return "", true
-		}
+		SELECT COALESCE(NULLIF(domains[1], ''), company_info->>'feed_website', '')
+		FROM companies WHERE slug = $1 LIMIT 1`, slug).Scan(&raw)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return "", false
 	}
-	return cleanLogoDomain(domain), true
+	if d := cleanLogoDomain(raw); d != "" {
+		return d, true
+	}
+
+	rows, err := p.pool.Query(ctx, `
+		SELECT url FROM jobs
+		WHERE company_slug = $1 AND closed_at IS NULL AND url <> ''
+		LIMIT 8`, slug)
+	if err != nil {
+		return "", false
+	}
+	defer rows.Close()
+	var urls []string
+	for rows.Next() {
+		var u string
+		if rows.Scan(&u) == nil {
+			urls = append(urls, u)
+		}
+	}
+	return domainFromJobURLs(urls), true
+}
+
+var nonEmployerHostSuffixes = []string{
+	"greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "workday.com",
+	"smartrecruiters.com", "icims.com", "jobvite.com", "bamboohr.com", "workable.com",
+	"recruitee.com", "personio.de", "personio.com", "himalayas.app", "remotive.com",
+	"remoteok.com", "weworkremotely.com", "jobicy.com", "arbeitnow.com", "europa.eu",
+	"jobnet.dk", "jobtechdev.se", "nofluffjobs.com", "mycareersfuture.gov.sg",
+	"linkedin.com", "indeed.com", "t.me", "telegram.org", "google.com", "gmail.com",
+	"job-boards.greenhouse.io", "jobs.eu.lever.co", "applytojob.com", "recruiterbox.com",
+	"talent.com", "jooble.org", "adzuna.com", "whatjobs.com", "ziprecruiter.com",
+}
+
+var twoPartSuffixes = map[string]bool{
+	"co.uk": true, "org.uk": true, "me.uk": true, "com.au": true, "net.au": true,
+	"co.jp": true, "co.kr": true, "com.sg": true, "com.hk": true, "co.in": true,
+	"co.nz": true, "co.za": true, "com.br": true, "com.mx": true, "com.tr": true,
+}
+
+func domainFromJobURLs(urls []string) string {
+	for _, raw := range urls {
+		u, err := url.Parse(strings.TrimSpace(raw))
+		if err != nil || u.Hostname() == "" {
+			continue
+		}
+		host := strings.ToLower(u.Hostname())
+		skip := false
+		for _, suf := range nonEmployerHostSuffixes {
+			if host == suf || strings.HasSuffix(host, "."+suf) {
+				skip = true
+				break
+			}
+		}
+		if skip {
+			continue
+		}
+		for _, pre := range []string{"careers.", "jobs.", "apply.", "job."} {
+			host = strings.TrimPrefix(host, pre)
+		}
+		labels := strings.Split(host, ".")
+		if len(labels) < 2 {
+			continue
+		}
+		n := 2
+		if len(labels) >= 3 && twoPartSuffixes[strings.Join(labels[len(labels)-2:], ".")] {
+			n = 3
+		}
+		candidate := strings.Join(labels[len(labels)-n:], ".")
+		if d := cleanLogoDomain(candidate); d != "" {
+			return d
+		}
+	}
+	return ""
 }
 
 func (p *logoProxy) domainFor(ctx context.Context, name, hint string) (string, bool) {

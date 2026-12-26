@@ -392,6 +392,16 @@ export const FACETS: FacetDef[] = [
   { param: 'seniority', label: 'Seniority', control: 'pills', options: SENIORITY, excludable: true },
   { param: 'role_type', label: 'Role type', control: 'pills', options: ROLE_TYPE, excludable: true },
   {
+    param: 'is_tech',
+    label: 'Role focus',
+    control: 'pills',
+    options: [
+      { value: 'tech', label: 'Tech roles' },
+      { value: 'non_tech', label: 'Non-tech roles' },
+    ],
+    excludable: false,
+  },
+  {
     param: 'skills',
     label: 'Skills',
     control: 'select',

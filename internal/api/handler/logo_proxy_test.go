@@ -89,3 +89,19 @@ func TestLogoProxy(t *testing.T) {
 	// one for missing.example + html.example cached above etc.
 	fmt.Sprint(calls.Load())
 }
+
+func TestDomainFromJobURLs(t *testing.T) {
+	urls := []string{
+		"https://job-boards.greenhouse.io/acme/jobs/123",
+		"https://careers.toasttab.com/jobs?gh_jid=1",
+	}
+	if got := domainFromJobURLs(urls); got != "toasttab.com" {
+		t.Fatalf("expected toasttab.com, got %q", got)
+	}
+	if got := domainFromJobURLs([]string{"https://jobs.example.co.uk/roles/5"}); got != "example.co.uk" {
+		t.Fatalf("expected example.co.uk, got %q", got)
+	}
+	if got := domainFromJobURLs([]string{"https://jobs.lever.co/acme/uuid"}); got != "" {
+		t.Fatalf("expected empty for pure ATS urls, got %q", got)
+	}
+}

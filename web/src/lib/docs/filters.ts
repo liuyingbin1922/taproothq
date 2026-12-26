@@ -49,7 +49,6 @@ const API_ONLY_FACETS: FilterRow[] = [
   apiOnly('company_size', 'Company size', ['1-10', '11-50', '51-200', '201-500', '501-1000', '1000+']),
   apiOnly('education_level', 'Education level', ['none', 'bachelor', 'master', 'phd']),
   apiOnly('salary_period', 'Salary period', ['year', 'month', 'day', 'hour']),
-  apiOnly('is_tech', 'Technical role', ['tech', 'non_tech']),
 ];
 
 // Facets whose SPA option list is a sample, not the vocabulary: the API takes any value
