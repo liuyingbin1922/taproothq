@@ -21,7 +21,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/hire ./cmd/server
       ./cmd/ingest ./cmd/enrich ./cmd/reindex ./cmd/tg-ingest ./cmd/tg-extract \
       ./cmd/backfill-derive ./cmd/liveness ./cmd/notify ./cmd/import-collections \
       ./cmd/recount-companies ./cmd/migrate ./cmd/import-hf \
-      ./cmd/search-drain ./cmd/rollup-stats ./cmd/rollup-facets ./cmd/reindex-companies ./cmd/billing-sync ./cmd/embed
+      ./cmd/search-drain ./cmd/rollup-stats ./cmd/rollup-facets ./cmd/reindex-companies ./cmd/billing-sync ./cmd/embed \
+      ./cmd/gmail-sync ./cmd/capture-apply-form
 
 # --- typst stage: fetch the pinned, statically-linked typst binary used to render CV
 # PDFs (internal/cv). The musl build is fully static, so it runs on distroless/static;
@@ -59,7 +60,7 @@ RUN apt-get update \
  && groupadd --system --gid 65532 nonroot \
  && useradd --system --uid 65532 --gid nonroot --home-dir /app nonroot \
  && pdftotext -v
-COPY --from=build /out/hire /out/ingest /out/enrich /out/reindex /out/tg-ingest /out/tg-extract /out/backfill-derive /out/liveness /out/notify /out/import-collections /out/recount-companies /out/migrate /out/import-hf /out/search-drain /out/rollup-stats /out/rollup-facets /out/reindex-companies /out/billing-sync /out/embed /app/
+COPY --from=build /out/hire /out/ingest /out/enrich /out/reindex /out/tg-ingest /out/tg-extract /out/backfill-derive /out/liveness /out/notify /out/import-collections /out/recount-companies /out/migrate /out/import-hf /out/search-drain /out/rollup-stats /out/rollup-facets /out/reindex-companies /out/billing-sync /out/embed /out/gmail-sync /out/capture-apply-form /app/
 # The migration runner reads its *.sql files from the image (WORKDIR /app, default
 # -dir migrations), so /app/migrate works the same as `go run ./cmd/migrate` on the host.
 COPY --from=build /src/migrations /app/migrations

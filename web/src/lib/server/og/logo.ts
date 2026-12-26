@@ -9,8 +9,9 @@ const TIMEOUT_MS = 2500;
 
 /** A `data:` URI for the company's logo, or null to signal "use the monogram". */
 export async function resolveLogo(company: string): Promise<string | null> {
-  const url = companyLogoUrl(company);
-  if (!url) return null;
+  const raw = companyLogoUrl(company);
+  if (!raw) return null;
+  const url = raw.startsWith('/') ? `${process.env.ORIGIN || 'https://taproothq.work'}${raw}` : raw;
 
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });

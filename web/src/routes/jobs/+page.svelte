@@ -17,7 +17,7 @@
   const title = $derived(
     data.pageNumber > 1
       ? `Tech jobs — page ${data.pageNumber} · taproot`
-      : 'Tech jobs — search 4.9M+ openings · taproot',
+      : 'Tech jobs — search openings straight from the source · taproot',
   );
   // Who publishes this. The site-level WebSite + SearchAction pair stays on the
   // homepage, which is the URL search engines treat as the site; the feed names only
@@ -28,7 +28,7 @@
 
 <Seo
   {title}
-  description="Search 4.9M+ tech jobs indexed straight from company career boards — deduplicated and tagged by stack, seniority and location. Free, open source, no walls."
+  description="Search tech jobs indexed straight from company career boards — deduplicated and tagged by stack, seniority and location. Free to search."
   canonical={seo.canonical}
   robots={seo.robots}
 />

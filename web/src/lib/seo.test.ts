@@ -188,7 +188,7 @@ describe('jobPostingJsonLd', () => {
       ORIGIN,
     );
 
-    expect((ld.hiringOrganization as Record<string, unknown>).logo).toBeUndefined();
+    expect((ld.hiringOrganization as Record<string, unknown>).logo).toBe(ORIGIN + '/api/v1/logo/Acme');
     expect(ld.skills).toBe('Go, Kubernetes');
     expect(ld.experienceRequirements).toEqual({
       '@type': 'OccupationalExperienceRequirements',

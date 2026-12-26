@@ -5,10 +5,9 @@
 // OG card). No third-party token or attribution ships in the browser — the proxy
 // owns everything server-side. Resolves by company name, since that is all most
 // call sites carry (job rows, search, referrals).
-// Empty until this deployment runs its own logo proxy. Callers fall back to the
-// sage monogram tile, which reads as one stamped index rather than a field of broken
-// images; set the proxy origin here when it exists.
-const COMPANY_LOGO_BASE = '';
+// Served by the app's same-origin logo proxy (internal/api/handler/logo_proxy.go).
+// On a 404 callers fall back to their monogram placeholder.
+const COMPANY_LOGO_BASE = '/api/v1/logo';
 
 /** Build a logo-proxy URL against an explicit base. Split out so the URL contract can
  *  be tested while the deployment ships with no proxy configured. */

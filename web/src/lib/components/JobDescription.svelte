@@ -79,6 +79,13 @@
     margin: 0.5rem 0;
   }
 
+  /* Scraped markup sometimes drops the break between inline bold runs (e.g. a label
+     and the next label: "</strong><strong>Location: ..."). Give adjacent bold runs a
+     visible gap without altering words or HTML. */
+  .job-description :global(:is(p, li, div) > strong + strong) {
+    margin-inline-start: 0.4em;
+  }
+
   .job-description :global(ul),
   .job-description :global(ol) {
     margin: 0.5rem 0;

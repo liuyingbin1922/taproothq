@@ -25,6 +25,13 @@ describe('jobs page search validation', () => {
     });
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
+  it('defaults bare feed to tech postings unless is_tech is explicitly set', async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [], meta: { total: 0 } }));
+    const url = new URL('https://taproot.test/jobs?is_tech=non_tech');
+    const res = await load({ url, fetch: fetchImpl, request: new Request(url) } as unknown as Parameters<typeof load>[0]);
+    expect(res).toMatchObject({ filterParams: 'is_tech=non_tech' });
+  });
+
 
   it('keeps genuine upstream faults unexpected', async () => {
     const fetchImpl = vi
@@ -39,7 +46,7 @@ describe('jobs page search validation', () => {
 
     await expect(load(event('go OR rust', fetchImpl))).resolves.toMatchObject({
       initial: { items: [], total: 0 },
-      filterParams: 'q=go+OR+rust',
+      filterParams: 'q=go+OR+rust&is_tech=tech',
       pageNumber: 1,
     });
   });

@@ -170,7 +170,8 @@ export function jobPostingJsonLd(job: Job, origin: string): Record<string, unkno
   const e = job.enrichment ?? {};
   // Our logo proxy resolves a logo from the company name (404s for unknown
   // companies, which Google silently ignores); same source the SPA and OG cards use.
-  const logo = companyLogoUrl(job.company);
+  const rawLogo = companyLogoUrl(job.company);
+  const logo = rawLogo && rawLogo.startsWith('/') ? `${origin}${rawLogo}` : rawLogo;
   const ld: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',

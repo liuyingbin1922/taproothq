@@ -30,7 +30,7 @@ describe('source logos', () => {
 
   it('has no logo URL without a name', () => {
     expect(sourceLogoUrl('', 'greenhouse.io')).toBeNull();
-    expect(sourceLogoUrl('Greenhouse')).toBeNull(); // no proxy is configured in this deployment
+    expect(sourceLogoUrl('Greenhouse')).toBe('/api/v1/logo/Greenhouse');
   });
 
   it('curates bare hosts, never URLs', () => {

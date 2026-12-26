@@ -93,7 +93,9 @@
 
   // Metered features that stay metered but are not worth a line on this page: dictation is
   // an input method, and the fit analysis is part of tailoring rather than a thing bought.
-  const UNLISTED = new Set(['dictation', 'match']);
+  // Unconfigured on this deployment (auto-apply orchestrator, inbox sync, contact-finder service)
+  // are not sold on the cards; see the rolling-out note below.
+  const UNLISTED = new Set(['dictation', 'match', 'auto-apply', 'mail-reply', 'recruiter-contact']);
   const rows = $derived((plans?.features ?? []).filter((f) => !UNLISTED.has(f.feature)));
   // A metered feature reaches the free card only when free actually gets some of it. Today
   // every free allowance is zero, so the card is the unmetered product alone; reopening one
@@ -105,11 +107,11 @@
   type Perk = { text: string; href: string };
   const FREE_FEATURES: Perk[] = [
     { text: 'Every job, every filter, and AI search', href: resolve('/features/advanced-search') },
-    { text: 'Daily saved-search alerts by email, Telegram and push', href: resolve('/features/notifications') },
+    { text: 'Daily saved-search alerts by email', href: resolve('/features/notifications') },
     { text: 'Application tracking board', href: resolve('/features/tracking') },
-    { text: 'Inbox that sorts employer replies into your applications', href: resolve('/features/inbox') },
     { text: 'Ghost-job warnings on every posting', href: resolve('/features/ghost-jobs') },
     { text: 'Search from ChatGPT, Claude or any agent over MCP, and the CLI', href: resolve('/mcp') },
+    { text: 'Hiring market analytics, salaries and trends', href: resolve('/insights') },
     { text: 'Anonymous employee referrals', href: resolve('/features/referrals') },
   ];
 
@@ -211,7 +213,7 @@
 
 <Seo
   title="Pricing — taproot"
-  description="For job seekers: search, alerts, tracking, the inbox and agent access over MCP are free; Pro adds CV tailoring, the AI assistant, the extension that fills applications and background auto-apply for $5 a month. For builders: the Jobs API licenses the catalogue for your product at a flat monthly price."
+  description="Search, email alerts, application tracking and agent access over MCP are free. Pro and Ultra add CV tailoring, cover letters and the AI assistant, from $5 a month."
   canonical={`${origin}/pricing`}
 />
 
@@ -457,7 +459,7 @@
             >
           </p>
           <p class="text-sm text-muted-foreground">
-            Everything in Pro, and apply to as many jobs as you like, unattended.
+            Everything in Pro, with larger allowances on every metered AI feature.
           </p>
         </div>
         {@render allowanceList(rows, 'ultra')}
@@ -491,6 +493,12 @@
 
   <!-- Said plainly rather than buried: what a subscription does and does not commit anyone
        to is the question people actually hesitate on. -->
+  <p class="mx-auto max-w-3xl text-center text-xs leading-relaxed text-muted-foreground">
+    Rolling out next on this deployment: unattended background auto-apply, automatic employer-reply inbox sync and
+    directory recruiter email lookup. Today's paid plans cover the AI features that are live now — CV tailoring, cover
+    letters, match analysis, the AI assistant and faster alerts.
+  </p>
+
   <p class="text-center text-sm text-muted-foreground">
     Cancel any time — you keep your plan until the end of the period you have paid for. Nothing you have created is ever
     withdrawn when a plan lapses. Not what you expected? Email us within 14 days and we'll refund it, no questions

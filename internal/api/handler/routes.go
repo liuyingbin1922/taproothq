@@ -64,6 +64,8 @@ func (a *API) mountRoutes(app *fiber.App, api fiber.Router, mw middleware, contr
 	h.statsHandlers.register(api, mw.optional, contract)
 	// The homepage's live "recently added jobs" SSE feed (see recentFeedHandlers).
 	h.recentFeed.register(api)
+	// Public company/source favicon proxy (404 -> client monogram fallback).
+	registerLogoProxy(api, a.pool)
 	// The public /embeddings page's coverage figures and their live stream.
 	h.embedProgressHandlers.register(api, contract)
 	// The /open and /about pages' OG preview cards (see ogHandlers) — reads the

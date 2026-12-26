@@ -133,6 +133,11 @@ services:
       ENRICH_MAX_RUN_SECONDS: "${ENRICH_MAX_RUN_SECONDS:-}"
       # Enrich only jobs POSTED within N days (falls back to created_at if unposted; clears older entries).
       ENRICH_MAX_AGE_DAYS: "${ENRICH_MAX_AGE_DAYS:-}"
+      # Gmail token encryption key (base64 32 bytes) + contact-finder sidecar, ready
+      # when their external credentials are configured in .env.
+      GMAIL_TOKEN_KEY: "${GMAIL_TOKEN_KEY:-}"
+      CONTACT_FINDER_URL: "${CONTACT_FINDER_URL:-}"
+      CONTACT_FINDER_TOKEN: "${CONTACT_FINDER_TOKEN:-}"
     mem_limit: 600m
     logging:
       driver: json-file

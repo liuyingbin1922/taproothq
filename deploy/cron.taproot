@@ -54,5 +54,8 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Saved-search email alerts and daily digests (worker.sh flock prevents overlap).
 */15 * * * * ubuntu /srv/taproot/worker.sh /app/notify >> /srv/taproot/logs/notify.log 2>&1
 
+# ATS application-form capture for extension autofill (small bounded hourly batches).
+43 * * * * ubuntu cd /srv/taproot && flock -xn /tmp/taproot-worker-capture-apply-form.lock docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml exec -T -e APPLY_FORM_MAX_PER_RUN=300 -e APPLY_FORM_CONCURRENCY=2 app /app/capture-apply-form >> /srv/taproot/logs/apply-form.log 2>&1
+
 # LLM enrichment of recent postings (budget-bounded).
 35   * * * * ubuntu /srv/taproot/worker.sh /app/enrich
