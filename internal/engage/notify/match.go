@@ -345,8 +345,9 @@ func (r *Runner) matchQuery(ctx context.Context, key matchGroup, subs []db.ListA
 	}
 	for page := 0; page < maxMatchPages; page++ {
 		res, err := r.searcher.Search(ctx, search.SearchParams{
-			Query:  vals.Get("q"),
-			Filter: filter,
+			Query:    vals.Get("q"),
+			AllWords: true,
+			Filter:   filter,
 			// Freshest first so the bounded window holds the newest matches; the
 			// ledger dedups re-scans.
 			Sort:   []string{"created_at:desc"},
