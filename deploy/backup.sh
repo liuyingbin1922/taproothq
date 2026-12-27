@@ -46,8 +46,8 @@ else
 fi
 
 trap - EXIT
-find "$BACKUP_DIR" -name 'hire-*.dump' -mtime +3 -delete
-find "$BACKUP_DIR" -name 'objects-*.tar.gz' -mtime +3 -delete
+find "$BACKUP_DIR" -name 'hire-*.dump' -mtime +2 -delete
+find "$BACKUP_DIR" -name 'objects-*.tar.gz' -mtime +2 -delete
 find "$BACKUP_DIR" -name '*.tmp' -mtime +1 -delete
 
 cos_bucket=$(env_val COS_BACKUP_BUCKET)

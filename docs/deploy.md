@@ -464,7 +464,7 @@ interrupted run never masquerades as a good backup:
 
 - Postgres: `pg_dump -Fc` checked with `pg_restore -l` into `hire-YYYY-MM-DD.dump`.
 - S3 object data (`s3_data` volume): tar archive checked with `gzip -t` into `objects-YYYY-MM-DD.tar.gz`.
-- Local retention is three days for both.
+- Local retention is two days for both (COS keeps 14 days off-box).
 
 Off-box copies to Tencent Cloud COS are enabled by setting `COS_BACKUP_BUCKET`,
 `COS_BACKUP_REGION`, `COS_BACKUP_SECRET_ID` and `COS_BACKUP_SECRET_KEY` in `.env`
