@@ -181,18 +181,24 @@ describe('SourceCatalog', () => {
     expect(screen.queryByText('ATS platforms')).toBeNull();
   });
 
-  it('renders a monogram while no logo proxy is configured', () => {
+  it('renders a source mark from the logo proxy and falls back to a monogram on miss', async () => {
     const { container } = render(SourceCatalog, { sources: [greenhouse] });
 
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('src')).toBe('/api/v1/logo/Greenhouse');
+    if (img) await fireEvent.error(img);
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getAllByText('G').length).toBeGreaterThan(0);
   });
 
-  it('still renders a monogram for a source with no display-label override', () => {
+  it('resolves a proxy mark and monogram fallback for a source with no display-label override', async () => {
     const { container } = render(SourceCatalog, {
       sources: [entry({ source: 'recruitee', kind: 'ats' })],
     });
 
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('src')).toBe('/api/v1/logo/Recruitee');
+    if (img) await fireEvent.error(img);
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getAllByText('R').length).toBeGreaterThan(0);
   });

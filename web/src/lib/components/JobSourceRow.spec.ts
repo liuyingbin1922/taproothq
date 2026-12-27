@@ -46,9 +46,12 @@ describe('JobSourceRow', () => {
     expect(screen.queryByText('smartrecruiters')).toBeNull();
   });
 
-  it('falls back to a monogram while no logo proxy is configured', () => {
+  it('uses the same-origin logo proxy and falls back to a monogram on miss', async () => {
     const { container } = render(JobSourceRow, props);
 
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('src')).toBe('/api/v1/logo/SmartRecruiters');
+    if (img) await fireEvent.error(img);
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByText('SmartRecruiters')).toBeTruthy();
   });
