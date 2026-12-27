@@ -7,7 +7,7 @@ tags:
   - ghost-jobs
   - data
   - job-search
-draft: true
+draft: false
 ---
 
 A ghost job is a posting nobody is working to fill. Published estimates put them between

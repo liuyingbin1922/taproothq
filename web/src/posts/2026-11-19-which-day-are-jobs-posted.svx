@@ -6,7 +6,7 @@ type: article
 tags:
   - data
   - job-search
-draft: true
+draft: false
 ---
 
 "Jobs are posted on Monday" is one of those tips that gets repeated because it sounds
