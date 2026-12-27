@@ -65,7 +65,7 @@ func (m *ApplicationMailer) SendStatusUpdate(ctx context.Context, a ApplicationS
 		HTML: m.layout.Render(mailtpl.Body{
 			Preheader: lead,
 			Heading:   a.JobTitle,
-			Content:   template.HTML(content.String()),                                                                                                                                  //nolint:gosec // rendered by the trusted template above, which escaped every value in context
+			Content:   template.HTML(content.String()),                                                                                                                                 //nolint:gosec // rendered by the trusted template above, which escaped every value in context
 			Footer:    template.HTML("You receive this because you applied to " + template.HTMLEscapeString(a.CompanyName) + " on taproot, and they answered your application there."), //nolint:gosec // the only interpolated value is escaped
 		}),
 		Text:  applicationStatusText(a, lead),

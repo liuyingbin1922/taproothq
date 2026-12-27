@@ -165,7 +165,7 @@ Most of this API is also a CLI. If you are writing an agent rather than an integ
 
 ## Original links and catalogue export
 
-This reference covers only the endpoints the [paid API plans](https://taproot.jobs/jobs-api) add: job reads that carry each posting’s original links (`url`, where the application goes, and `source_url`, the original posting when it differs), and the Data plan’s full-catalogue export. `GET /data/jobs/search` and `GET /data/jobs/{slug}` take the same parameters and return the same shapes as `GET /jobs/search` and `GET /jobs/{slug}`. On every other job read, a posting with an `apply_url` (a counted taproot redirect) has `url` empty and no `source_url`; a posting without one, and an Adzuna posting (whose `url` is Adzuna’s own page), keeps `url`. Wherever the overview says to refresh a posting with `GET /jobs/{slug}`, a mirror uses `GET /data/jobs/{slug}` so it keeps the links. Send a full-access key of an API or Data plan holder as `Authorization: Bearer <token>`; any other account gets `403` (the catalogue export needs the Data plan). The two `/data/jobs` endpoints are counted apart: 1,200 requests a minute on the API plan, 6,000 on the Data plan; every other endpoint, the catalogue export included, holds the 1,200-request window. The rest of the API is documented at [taproot.jobs/docs/api](https://taproot.jobs/docs/api).
+This reference covers only the endpoints the [paid API plans](https://taproothq.work/jobs-api) add: job reads that carry each posting’s original links (`url`, where the application goes, and `source_url`, the original posting when it differs), and the Data plan’s full-catalogue export. `GET /data/jobs/search` and `GET /data/jobs/{slug}` take the same parameters and return the same shapes as `GET /jobs/search` and `GET /jobs/{slug}`. On every other job read, a posting with an `apply_url` (a counted taproot redirect) has `url` empty and no `source_url`; a posting without one, and an Adzuna posting (whose `url` is Adzuna’s own page), keeps `url`. Wherever the overview says to refresh a posting with `GET /jobs/{slug}`, a mirror uses `GET /data/jobs/{slug}` so it keeps the links. Send a full-access key of an API or Data plan holder as `Authorization: Bearer <token>`; any other account gets `403` (the catalogue export needs the Data plan). The two `/data/jobs` endpoints are counted apart: 1,200 requests a minute on the API plan, 6,000 on the Data plan; every other endpoint, the catalogue export included, holds the 1,200-request window. The rest of the API is documented at [taproothq.work/docs/api](https://taproothq.work/docs/api).
 
 ## Filtering jobs
 
@@ -206,6 +206,8 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 | `seniority` | Seniority | intern, junior, middle, senior, lead, staff, principal, c_level |
 
 | `role_type` | Role type | people_manager — the title names a people-management role. One value only: carrying nothing means no management marker was found, NOT that the posting is individual-contributor work, so role_type_exclude means "no marker", not "IC" |
+
+| `is_tech` | Role focus | tech, non_tech |
 
 | `skills` | Skills | Open vocabulary — call /jobs/facets for live values |
 
@@ -250,8 +252,6 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 | `education_level` | Education level | none, bachelor, master, phd |
 
 | `salary_period` | Salary period | year, month, day, hour |
-
-| `is_tech` | Technical role | tech, non_tech |
 
 ### Numeric & boolean filters
 
@@ -336,7 +336,7 @@ Lists the finished snapshots, newest first, each with a short-lived pre-signed d
 account gets `403`. `501` means bulk files are not set up on this deployment.
 
 ```bash
-curl "https://taproot.jobs/api/v1/catalogue/snapshots" -H "Authorization: Bearer $TAPROOT_API_KEY"
+curl "https://taproot.jobs/api/v1/catalogue/snapshots" -H "Authorization: Bearer $FREEHIRE_API_KEY"
 ```
 
 ```json
@@ -384,7 +384,7 @@ Data): any other account gets `403`. Never cached: the answer is private to the 
 | `offset` | string | no | Rows to skip; `offset + limit` ≤ 10000. (e.g. `0`) |
 
 ```bash
-curl "https://taproot.jobs/api/v1/data/jobs/search" -H "Authorization: Bearer $TAPROOT_API_KEY"
+curl "https://taproot.jobs/api/v1/data/jobs/search" -H "Authorization: Bearer $FREEHIRE_API_KEY"
 ```
 
 ### `GET /data/jobs/{slug}`
@@ -403,5 +403,5 @@ API plan (API or Data): any other account gets `403`.
 | `slug` | string | yes | The job `public_slug`. (e.g. `senior-go-engineer-acme-1a2b`) |
 
 ```bash
-curl "https://taproot.jobs/api/v1/data/jobs/<slug>" -H "Authorization: Bearer $TAPROOT_API_KEY"
+curl "https://taproot.jobs/api/v1/data/jobs/<slug>" -H "Authorization: Bearer $FREEHIRE_API_KEY"
 ```

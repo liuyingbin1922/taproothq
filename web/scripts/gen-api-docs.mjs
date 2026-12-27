@@ -8,7 +8,7 @@
 //   src/lib/docs/generated/api-reference.internal.openapi.json   the /docs/api/internal page
 //   src/lib/docs/generated/api-reference.data.openapi.json       the /docs/api/data page
 //   ../docs/API.md, ../docs/API.internal.md, ../docs/API.data.md  the same, as Markdown
-//   static/openapi.yaml                                           freehire.me/openapi.yaml (chatgptSchema.mjs)
+//   static/openapi.yaml                                           taproothq.work/openapi.yaml (chatgptSchema.mjs)
 //
 // The audience comes from the contract. An operation an API key (or nobody) can call is
 // external; one that needs the browser's session cookie is internal. `x-audience` overrides
@@ -41,17 +41,17 @@ const OUTPUTS = {
   external: {
     openapi: resolve(generatedDir, 'api-reference.openapi.json'),
     markdown: resolve(webRoot, '..', 'docs', 'API.md'),
-    title: 'freehire API',
+    title: 'taproot API',
   },
   internal: {
     openapi: resolve(generatedDir, 'api-reference.internal.openapi.json'),
     markdown: resolve(webRoot, '..', 'docs', 'API.internal.md'),
-    title: 'freehire API — internal reference',
+    title: 'taproot API — internal reference',
   },
   data: {
     openapi: resolve(generatedDir, 'api-reference.data.openapi.json'),
     markdown: resolve(webRoot, '..', 'docs', 'API.data.md'),
-    title: 'freehire API — original job links and catalogue export',
+    title: 'taproot API — original job links and catalogue export',
   },
 };
 
@@ -72,24 +72,24 @@ const AUDIENCE_INTRO = {
       'reads, and endpoints that also accept a personal API key. Endpoints that require the ' +
       'browser’s own session cookie — saved searches, notifications, moderator tools, the browser ' +
       'extension — are not reachable with a key alone and are documented separately at ' +
-      '[freehire.me/docs/api/internal](https://freehire.me/docs/api/internal). The original-link and ' +
-      'catalogue endpoints are also gathered on their own at [freehire.me/docs/api/data](https://freehire.me/docs/api/data).',
+      '[taproothq.work/docs/api/internal](https://taproothq.work/docs/api/internal). The original-link and ' +
+      'catalogue endpoints are also gathered on their own at [taproothq.work/docs/api/data](https://taproothq.work/docs/api/data).',
   ],
   internal: [
     'External vs internal endpoints',
     'This reference covers endpoints that require the browser’s own session cookie — including ' +
       'moderator-only and browser-extension-only endpoints. None of them accept a personal API ' +
       'key, so an external client or agent cannot call them. For the endpoints a key (or no auth ' +
-      'at all) can reach, see [freehire.me/docs/api](https://freehire.me/docs/api).',
+      'at all) can reach, see [taproothq.work/docs/api](https://taproothq.work/docs/api).',
   ],
   data: [
     'Original links and catalogue export',
-    'This reference covers only the endpoints the [paid API plans](https://freehire.me/jobs-api) add: ' +
+    'This reference covers only the endpoints the [paid API plans](https://taproothq.work/jobs-api) add: ' +
       'job reads that carry each posting’s original links (`url`, where the application goes, and ' +
       '`source_url`, the original posting when it differs), and the Data plan’s full-catalogue export. ' +
       '`GET /data/jobs/search` and `GET /data/jobs/{slug}` take the same parameters and return the ' +
       'same shapes as `GET /jobs/search` and `GET /jobs/{slug}`. On every other job read, a posting ' +
-      'with an `apply_url` (a counted freehire redirect) has `url` empty and no `source_url`; a ' +
+      'with an `apply_url` (a counted taproot redirect) has `url` empty and no `source_url`; a ' +
       'posting without one, and an Adzuna posting (whose `url` is Adzuna’s own page), keeps `url`. ' +
       'Wherever the overview says to refresh a posting with `GET /jobs/{slug}`, a mirror ' +
       'uses `GET /data/jobs/{slug}` so it keeps the links. Send a full-access key of an API or Data plan ' +
@@ -97,7 +97,7 @@ const AUDIENCE_INTRO = {
       'needs the Data plan). The two `/data/jobs` endpoints are counted apart: 1,200 requests a ' +
       'minute on the API plan, 6,000 on the Data plan; every other endpoint, the catalogue export ' +
       'included, holds the 1,200-request window. The rest of the API is documented ' +
-      'at [freehire.me/docs/api](https://freehire.me/docs/api).',
+      'at [taproothq.work/docs/api](https://taproothq.work/docs/api).',
   ],
 };
 

@@ -20,6 +20,7 @@
   });
   const showSeniority = $derived(!exclude.includes('seniority'));
   const showRoleType = $derived(!exclude.includes('role_type'));
+  const showIsTech = $derived(!exclude.includes('is_tech'));
 </script>
 
 {#if showSeniority}
@@ -40,6 +41,11 @@
     />
     <span>Include postings with no level stated</span>
   </label>
+{/if}
+{#if showIsTech}
+  <div class:mt-6={showSeniority || showRoleType}>
+    <ChipFacet {store} param="is_tech" label="Role focus" {counts} />
+  </div>
 {/if}
 <!-- Directly beneath seniority on purpose: the two are the axes users conflate.
      "Lead" reads to many as a management grade, while in this catalogue it names

@@ -76,7 +76,7 @@ func (m *ApplicationMailer) SendApplication(ctx context.Context, a ApplicationMa
 		HTML: m.layout.Render(mailtpl.Body{
 			Preheader: "A candidate applied to " + a.JobTitle + " on taproot",
 			Heading:   "New application",
-			Content:   template.HTML(content.String()),                                                                                                                                                                       //nolint:gosec // rendered by the trusted template above, which escaped every value in context
+			Content:   template.HTML(content.String()),                                                                                                                                                                      //nolint:gosec // rendered by the trusted template above, which escaped every value in context
 			Footer:    template.HTML("You receive this because " + template.HTMLEscapeString(a.CompanyName) + " publishes this vacancy on taproot and takes applications there. Close the vacancy to stop receiving them."), //nolint:gosec // the only interpolated value is escaped
 		}),
 		Text:        applicationText(a),

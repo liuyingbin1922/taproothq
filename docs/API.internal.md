@@ -198,7 +198,7 @@ Most of this API is also a CLI. If you are writing an agent rather than an integ
 
 ## External vs internal endpoints
 
-This reference covers endpoints that require the browser’s own session cookie — including moderator-only and browser-extension-only endpoints. None of them accept a personal API key, so an external client or agent cannot call them. For the endpoints a key (or no auth at all) can reach, see [taproot.jobs/docs/api](https://taproot.jobs/docs/api).
+This reference covers endpoints that require the browser’s own session cookie — including moderator-only and browser-extension-only endpoints. None of them accept a personal API key, so an external client or agent cannot call them. For the endpoints a key (or no auth at all) can reach, see [taproothq.work/docs/api](https://taproothq.work/docs/api).
 
 ## Filtering jobs
 
@@ -239,6 +239,8 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 | `seniority` | Seniority | intern, junior, middle, senior, lead, staff, principal, c_level |
 
 | `role_type` | Role type | people_manager — the title names a people-management role. One value only: carrying nothing means no management marker was found, NOT that the posting is individual-contributor work, so role_type_exclude means "no marker", not "IC" |
+
+| `is_tech` | Role focus | tech, non_tech |
 
 | `skills` | Skills | Open vocabulary — call /jobs/facets for live values |
 
@@ -283,8 +285,6 @@ Every facet below supports repeat-OR, `_mode=and`, and `_exclude` as described a
 | `education_level` | Education level | none, bachelor, master, phd |
 
 | `salary_period` | Salary period | year, month, day, hour |
-
-| `is_tech` | Technical role | tech, non_tech |
 
 ### Numeric & boolean filters
 

@@ -15,6 +15,7 @@ const HOSTED_ELSEWHERE: Record<string, string> = {
   ai_archetype: 'category pane (AI specialization)',
   seniority: 'experience pane',
   role_type: 'experience pane',
+  is_tech: 'experience pane (Role focus)',
   regions: 'location pane (the region → country tree)',
   countries: 'location pane',
   cities: 'location pane',

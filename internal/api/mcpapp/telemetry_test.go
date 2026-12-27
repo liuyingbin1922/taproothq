@@ -88,7 +88,7 @@ func TestOutputValidationFailureIsNotCountedAsSuccess(t *testing.T) {
 func TestConversationCorrelationRejectsFreeTextAndKeepsCallsSeparate(t *testing.T) {
 	call := func(id string) *callMetadata {
 		return metadataForCall(&mcp.CallToolRequest{Params: &mcp.CallToolParamsRaw{Meta: mcp.Meta{
-			"taproot.jobs/analytics":              map[string]any{"conversation_id": id},
+			"taproot.jobs/analytics":             map[string]any{"conversation_id": id},
 			"io.modelcontextprotocol/clientInfo": map[string]any{"name": "private-client@example.test"},
 		}}})
 	}

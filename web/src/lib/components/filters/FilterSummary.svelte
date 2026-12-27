@@ -126,6 +126,7 @@
       push('Seniority', seniority);
     }
     facetGroup('role_type', 'Role type');
+    if (!exclude.includes('is_tech')) facetGroup('is_tech', 'Role focus');
     const workFormat = facetChips('work_mode');
     // A chip for the modifier whenever it is actually in force, so a filter set that
     // arrived from a shared link or a saved search reads its effect and can drop it.

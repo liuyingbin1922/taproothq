@@ -22,7 +22,7 @@ env_val() {
 dump="$BACKUP_DIR/hire-$DATE.dump"
 dump_tmp="$dump.tmp"
 obj="$BACKUP_DIR/objects-$DATE.tar.gz"
-obj_tmp="$obj.tar.gz.tmp"
+obj_tmp="$obj.tmp"
 trap 'rm -f "$dump_tmp" "$obj_tmp"' EXIT
 
 rm -f "$dump_tmp"
@@ -37,8 +37,7 @@ vol=$(docker volume ls --format '{{.Name}}' | grep -E '(^|_)s3_data$' | head -n 
 if [ -n "$vol" ]; then
   rm -f "$obj_tmp"
   log "archiving S3 volume $vol"
-  docker run --rm -v "$vol:/data:ro" -v "$BACKUP_DIR:/backup" alpine:3.20 \
-    tar -czf "/backup/objects-$DATE.tar.gz.tmp" -C /data .
+  docker run --rm -v "$vol:/data:ro" alpine:3.20 tar -czf - -C /data . > "$obj_tmp"
   gzip -t "$obj_tmp"
   mv -f "$obj_tmp" "$obj"
   log "S3 volume archive verified"
