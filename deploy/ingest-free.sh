@@ -15,7 +15,6 @@ LOG_DIR="$ROOT_DIR/logs"
 mkdir -p "$STATE_DIR" "$LOG_DIR"
 LOCK_FILE="$STATE_DIR/free-ingest.lock"
 LOG_FILE="$LOG_DIR/free-ingest.log"
-COMPOSE="docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml"
 
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >> "$LOG_FILE"; }
 
@@ -42,7 +41,7 @@ one_run() {
 
   log "start provider=$provider args=$* budget=${budget}s reserve=${reserve}s"
   timeout --kill-after=20 "$((budget + 180))" \
-    $COMPOSE run --rm --no-deps -T \
+    docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml run --rm --no-deps -T \
       --name "$name" --entrypoint /app/ingest \
       -e "INGEST_RUN_TIMEOUT_SECONDS=$budget" \
       -e "INGEST_SWEEP_RESERVE_SECONDS=$reserve" \
@@ -55,7 +54,12 @@ one_run() {
 }
 
 cmd=${1:-}
-[ -n "$cmd" ] && shift || { echo "usage: ingest-free.sh run|batch-light|eures-next|ats-next" >&2; exit 2; }
+if [ -n "$cmd" ]; then
+  shift
+else
+  echo "usage: ingest-free.sh run|batch-light|eures-next|ats-next" >&2
+  exit 2
+fi
 
 case "$cmd" in
   run)
@@ -71,8 +75,8 @@ case "$cmd" in
     ;;
   eures-next)
     countries="at be bg hr cy cz dk ee fi fr de el hu is ie it lv li lt lu mt nl no pl pt ro sk si es se ch"
-    set -- $countries
-    total=$#
+    total=0
+    for _c in $countries; do total=$((total + 1)); done
     idx=0
     [ -f "$STATE_DIR/eures-index" ] && idx=$(cat "$STATE_DIR/eures-index" 2>/dev/null || echo 0)
     case "$idx" in ''|*[!0-9]*) idx=0 ;; esac

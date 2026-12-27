@@ -88,7 +88,6 @@
     },
   ];
 
-
   // A strip below the four groups rather than a fifth column: the grid is
   // sm:grid-cols-4, and ten links would not fit one anyway. Kept out of `groups`
   // because these are collection landing pages, not site navigation — and because

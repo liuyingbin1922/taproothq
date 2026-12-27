@@ -454,8 +454,7 @@ export function definedTermJsonLd(
 /** schema.org Product/Offer list for the pricing page, built from the live prices the page
  *  renders (one Offer per price the deployment sells). Returns null when nothing is sold,
  *  so a deployment without billing emits no empty offer. */
-const unit = (interval: string) =>
-  interval === 'year' ? 'P1Y' : interval === 'week' ? 'P1W' : 'P1M';
+const unit = (interval: string) => (interval === 'year' ? 'P1Y' : interval === 'week' ? 'P1W' : 'P1M');
 
 export function pricingJsonLd(origin: string, prices: PublicPrice[]): Record<string, unknown> | null {
   if (prices.length === 0) return null;

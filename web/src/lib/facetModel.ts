@@ -99,7 +99,8 @@ export function filtersToParams(f: JobFilters): URLSearchParams {
     if (!st) continue;
     // Default tech-role focus is implicit on a bare /jobs URL so the canonical
     // feed stays indexable at /jobs while still rendering the tech view.
-    if (def.param === 'is_tech' && st.exclude.length === 0 && st.include.length === 1 && st.include[0] === 'tech') continue;
+    if (def.param === 'is_tech' && st.exclude.length === 0 && st.include.length === 1 && st.include[0] === 'tech')
+      continue;
     if (st.include.length > 0) p.set(def.param, st.include.join(','));
     if (st.exclude.length > 0) p.set(`${def.param}_exclude`, st.exclude.join(','));
     // AND-mode is per facet and only meaningful with more than one included value.
@@ -349,7 +350,8 @@ export function activeFilterCount(f: JobFilters): number {
   for (const def of FACETS) {
     const st = f.facets[def.param];
     if (!st) continue;
-    if (def.param === 'is_tech' && st.exclude.length === 0 && st.include.length === 1 && st.include[0] === 'tech') continue;
+    if (def.param === 'is_tech' && st.exclude.length === 0 && st.include.length === 1 && st.include[0] === 'tech')
+      continue;
     n += st.include.length + st.exclude.length;
   }
   if (f.visa) n += 1;

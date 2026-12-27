@@ -71,10 +71,49 @@ services:
     restart: unless-stopped
 
   s3:
-    # s3mock is a JVM application: below ~148 MB its own memory calculator refuses to
-    # start ("fixed memory regions require 151290K"), so this ceiling is a floor.
-    mem_limit: 384m
+    # RustFS replaces adobe/s3mock: s3mock kept objects in /tmp inside its own writable
+    # layer (lost on every container recreate) and used 384 MB of JVM heap. RustFS is a
+    # single S3-compatible binary on the persistent named volume below, speaking the
+    # same API on :9090 so S3_ENDPOINT=http://s3:9090 does not change.
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ADDRESS: ":9090"
+      RUSTFS_VOLUMES: "/data"
+      RUSTFS_ACCESS_KEY: "${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}"
+      RUSTFS_SECRET_KEY: "${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}"
+      RUSTFS_REGION: "${AWS_REGION:-ap-southeast-1}"
+    volumes:
+      - s3_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9090/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 5s
+    mem_limit: 300m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "2"
     restart: unless-stopped
+
+  s3-init:
+    # MinIO/S3 requires signed CreateBucket; s3mock's anonymous curl PUT is not enough.
+    image: python:3.12-alpine
+    depends_on:
+      s3:
+        condition: service_healthy
+    volumes:
+      - ./deploy/s3-init.py:/s3-init.py:ro
+    environment:
+      S3_ENDPOINT: "http://s3:9090"
+      S3_BUCKET: "${S3_BUCKET:-hire-resumes}"
+      S3_ACCESS_KEY: "${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}"
+      S3_SECRET_KEY: "${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}"
+      AWS_REGION: "${AWS_REGION:-ap-southeast-1}"
+    entrypoint: ["python3", "/s3-init.py"]
+    restart: "no"
 
   app:
     environment:
@@ -158,3 +197,6 @@ services:
         max-size: "100m"
         max-file: "3"
     restart: unless-stopped
+
+volumes:
+  s3_data:

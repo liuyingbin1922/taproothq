@@ -113,8 +113,8 @@
           <h3 class="text-base font-semibold tracking-tight">Your ATS isn't on the list yet</h3>
         </div>
         <p class="text-sm leading-relaxed text-muted-foreground">
-          If your ATS isn’t on the list yet, send us your careers page — a new platform is a small reader over its public
-          job API, and we add it for you.
+          If your ATS isn’t on the list yet, send us your careers page — a new platform is a small reader over its
+          public job API, and we add it for you.
         </p>
         <div class="flex flex-wrap gap-3">
           <Button href={contactHref} variant="outline" size="sm">Request a platform</Button>
@@ -203,9 +203,7 @@ curl -X POST https://taproothq.work/api/v1/submissions \
   <!-- Closing CTA -->
   <section class="flex flex-col items-start gap-4 rounded-lg border border-border bg-secondary/40 p-6">
     <h2 class="text-xl font-semibold tracking-tight">Ready to list your board?</h2>
-    <p class="max-w-xl text-sm leading-relaxed text-muted-foreground">
-      Write to us and we'll take it from there.
-    </p>
+    <p class="max-w-xl text-sm leading-relaxed text-muted-foreground">Write to us and we'll take it from there.</p>
     <div class="flex flex-wrap gap-3">
       <Button href={contactHref} variant="primary" size="lg">Email us</Button>
     </div>

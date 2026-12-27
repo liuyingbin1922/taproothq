@@ -52,9 +52,8 @@
       <h2 class="text-xl font-semibold tracking-tight">Your account</h2>
       <p class="text-sm leading-relaxed text-muted-foreground">
         You're responsible for the activity on your account and for keeping your credentials secure. You can delete your
-        account at any time from account settings — see <a
-          href={resolve('/delete-account')}
-          class={link}>Account Deletion</a
+        account at any time from account settings — see <a href={resolve('/delete-account')} class={link}
+          >Account Deletion</a
         > for how.
       </p>
     </section>
@@ -105,16 +104,16 @@
       <p class="text-sm leading-relaxed text-muted-foreground">
         You can cancel a paid plan at any time from your account settings (<span class="text-foreground"
           >Manage subscription</span
-        >, which opens Stripe's customer portal) or by writing to us. Cancelling stops future renewals; you keep the paid
-        features until the end of the period you have already paid for, after which the account returns to the Free
+        >, which opens Stripe's customer portal) or by writing to us. Cancelling stops future renewals; you keep the
+        paid features until the end of the period you have already paid for, after which the account returns to the Free
         plan.
       </p>
       <p class="text-sm leading-relaxed text-muted-foreground">
         Except where required by law, payments are non-refundable. We do not refund partial periods or unused quotas
         after cancellation. If you believe you were charged in error — a duplicate charge, the wrong plan, or a charge
         you did not authorise — contact us within 30 days at
-        <a href="mailto:{contactEmail}" class={link}>{contactEmail}</a
-        >; confirmed billing errors are refunded to the original payment method.
+        <a href="mailto:{contactEmail}" class={link}>{contactEmail}</a>; confirmed billing errors are refunded to the
+        original payment method.
       </p>
       <p class="text-sm leading-relaxed text-muted-foreground">
         If you are a consumer in the EU, UK or another jurisdiction with a statutory right of withdrawal, you normally
@@ -151,14 +150,14 @@
       <p class="text-sm leading-relaxed text-muted-foreground">
         While your account holds an
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() is applied; the rule cannot see through the appended section anchor -->
-        <a href={resolve('/pricing') + '#api'} class={link}>API plan</a
-        >, you may store the data you read through our API and show it in your own product, including a commercial one.
-        You may also keep a history of it for analysis over time and use it to build, train and evaluate statistical or
-        machine-learning models. You may not resell or redistribute the raw data — as a download, a dataset, or an API
-        or feed whose purpose is to hand the postings on to other services. When the plan ends, stop showing the
-        postings in your product; you may keep what you stored for your own internal analysis. What you derived from the
-        data — aggregated figures, trends, indicators and the models you trained — stays yours, and you may keep using
-        it, commercially too, as long as it does not reproduce the postings themselves.
+        <a href={resolve('/pricing') + '#api'} class={link}>API plan</a>, you may store the data you read through our
+        API and show it in your own product, including a commercial one. You may also keep a history of it for analysis
+        over time and use it to build, train and evaluate statistical or machine-learning models. You may not resell or
+        redistribute the raw data — as a download, a dataset, or an API or feed whose purpose is to hand the postings on
+        to other services. When the plan ends, stop showing the postings in your product; you may keep what you stored
+        for your own internal analysis. What you derived from the data — aggregated figures, trends, indicators and the
+        models you trained — stays yours, and you may keep using it, commercially too, as long as it does not reproduce
+        the postings themselves.
       </p>
       <p class="text-sm leading-relaxed text-muted-foreground">
         Without a plan, the API is for personal and non-commercial use — your own job search, research, or a tool you

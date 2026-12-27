@@ -10,7 +10,6 @@
   import BrandMark from '#lib/components/BrandMark.svelte';
   import { tablist } from '#lib/actions/tablist.js';
 
-
   type Slide = { headline: string; bullets: string[] };
   // A fixed-length tuple (not just an array) so `SLIDES[0]` below type-checks as
   // `Slide`, not `Slide | undefined` — that's what lets the fallback in `slide`

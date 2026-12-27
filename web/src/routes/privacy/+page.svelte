@@ -187,9 +187,9 @@
         <li>
           <span class="font-medium text-foreground">Page content.</span> While the panel is open and only in service of what
           you asked for, it can read the current page's URL, title, and visible text (capped at 5,000 characters), or the
-          fields of a job-application form you asked it to fill. This is sent to taproothq.work and nowhere else, and kept in
-          that conversation's transcript, which you can read and delete from your account. A read is always named in the panel,
-          and browser-internal pages, other extensions' pages, and local files are never read.
+          fields of a job-application form you asked it to fill. This is sent to taproothq.work and nowhere else, and kept
+          in that conversation's transcript, which you can read and delete from your account. A read is always named in the
+          panel, and browser-internal pages, other extensions' pages, and local files are never read.
         </li>
         <li>
           <span class="font-medium text-foreground">Profile data for Autofill.</span> Filling an application form sends the

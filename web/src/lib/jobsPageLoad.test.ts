@@ -26,15 +26,20 @@ describe('jobs page search validation', () => {
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
   it('serves a bare feed URL as tech roles with 200 and keeps explicit is_tech values', async () => {
-    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ data: [], meta: { total: 0 } }));
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json({ data: [], meta: { total: 0 } }));
     const bare = new URL('https://taproot.test/jobs');
-    const bareRes = await load({ url: bare, fetch: fetchImpl, request: new Request(bare) } as unknown as Parameters<typeof load>[0]);
+    const bareRes = await load({ url: bare, fetch: fetchImpl, request: new Request(bare) } as unknown as Parameters<
+      typeof load
+    >[0]);
     expect(bareRes).toMatchObject({ filterParams: 'is_tech=tech' });
     const nonTech = new URL('https://taproot.test/jobs?is_tech=non_tech');
-    const res = await load({ url: nonTech, fetch: fetchImpl, request: new Request(nonTech) } as unknown as Parameters<typeof load>[0]);
+    const res = await load({ url: nonTech, fetch: fetchImpl, request: new Request(nonTech) } as unknown as Parameters<
+      typeof load
+    >[0]);
     expect(res).toMatchObject({ filterParams: 'is_tech=non_tech' });
   });
-
 
   it('keeps genuine upstream faults unexpected', async () => {
     const fetchImpl = vi

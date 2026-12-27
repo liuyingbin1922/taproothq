@@ -453,16 +453,28 @@ set), and `liveness` only touches the database.
 
 ## 10. Backups
 
-The database is the only state that cannot be regenerated from the sources:
+Backups run via `deploy/backup.sh` from `/etc/cron.d/taproot-backup`:
 
 ```cron
-15   2 * * * root docker exec hire-db-1 pg_dump -U hire -d hire -Fc > /var/backups/taproot-$(date +\%F).dump
-30   2 * * * root find /var/backups -name 'taproot-*.dump' -mtime +7 -delete
+15 2 * * * root flock -xn /tmp/taproot-backup.lock /srv/taproot/deploy/backup.sh >> /srv/taproot/logs/backup.log 2>&1
 ```
 
-1.4 GB per day means seven days of retention is 10 GB — over half the free space
-on this disk. Keep three days, or push them off-box (COS, another host) and keep
-two locally.
+`backup.sh` writes to `.tmp`, verifies the archive, then renames atomically so an
+interrupted run never masquerades as a good backup:
+
+- Postgres: `pg_dump -Fc` checked with `pg_restore -l` into `hire-YYYY-MM-DD.dump`.
+- S3 object data (`s3_data` volume): tar archive checked with `gzip -t` into `objects-YYYY-MM-DD.tar.gz`.
+- Local retention is three days for both.
+
+Off-box copies to Tencent Cloud COS are enabled by setting `COS_BACKUP_BUCKET`,
+`COS_BACKUP_REGION`, `COS_BACKUP_SECRET_ID` and `COS_BACKUP_SECRET_KEY` in `.env`
+(`rclone` on the host uploads both archives and prunes remote files older than 14 days).
+A host-local backup is not disaster recovery until that off-box sync is configured.
+
+The five-minute watchdog (`deploy/watchdog.py`, cron in `/etc/cron.d/taproot-watchdog`)
+checks the public site, public search API, Postgres, key containers (running, not paused),
+disk usage, certificate expiry and backup freshness, and emails `WATCHDOG_ALERT_TO`
+via `SMTP_URL` only on state changes (with a 6-hour reminder while still failing).
 
 ## 11. Upgrades
 

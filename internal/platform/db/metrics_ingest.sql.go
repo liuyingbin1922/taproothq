@@ -108,7 +108,7 @@ type IngestDuplicationMetricsRow struct {
 // closed within the window was withdrawn, not ingested.
 //
 // Publishes the two RAW counts, never a ratio. Which ratio deserves a page belongs in the
-// alert rule, the same argument taproot_provider_boards already makes for board states --
+// alert rule, the same argument freehire_provider_boards already makes for board states --
 // and a ratio computed here would also have to invent an answer for a source that wrote
 // nothing, where the honest count is a pair of zeros.
 //
@@ -190,7 +190,7 @@ type ProviderIngestHealthRow struct {
 // minute alongside ingest, so none may scan `jobs` (8M rows) or make another worker wait.
 // Per-provider ingest health: when the provider's most recent board crawl succeeded, and
 // how its boards split across four mutually exclusive states. It is also the ONLY source of
-// the fleet-wide taproot_boards_total, which cmd/queue-metrics sums from these rows, so the
+// the fleet-wide freehire_boards_total, which cmd/queue-metrics sums from these rows, so the
 // per-provider and fleet-wide families cannot disagree about what a board is.
 //
 // The population is the CATALOGUE — every board in `boards` that ingest still crawls

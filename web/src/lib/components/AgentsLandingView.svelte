@@ -200,8 +200,12 @@
         variant="outline"
         size="sm">OpenAPI schema</Button
       >
-      <Button href="https://taproothq.work/llms.txt" target="_blank" rel="noopener noreferrer" variant="outline" size="sm"
-        >llms.txt</Button
+      <Button
+        href="https://taproothq.work/llms.txt"
+        target="_blank"
+        rel="noopener noreferrer"
+        variant="outline"
+        size="sm">llms.txt</Button
       >
       <Button href={resolve('/cli') + '#mcp'} variant="outline" size="sm">Local MCP setup</Button>
       <Button href={CLI_REPO} target="_blank" rel="noopener noreferrer" variant="ghost" size="sm">CLI source</Button>

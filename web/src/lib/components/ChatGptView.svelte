@@ -177,8 +177,8 @@
   <!-- No tracking, no lock-in, no account to search. -->
   <section class="border-t border-border py-10">
     <p class="text-sm leading-relaxed text-muted-foreground">
-      No tracking, no lock-in, and no account needed to search: the ChatGPT app reads the same public
-      catalogue the site does.
+      No tracking, no lock-in, and no account needed to search: the ChatGPT app reads the same public catalogue the site
+      does.
     </p>
   </section>
 </div>

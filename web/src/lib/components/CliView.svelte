@@ -6,7 +6,6 @@
   import { announce } from '#lib/announce.svelte.js';
   import { Button, SectionLabel, TabStrip, tabStripId } from '#lib/ui/index.js';
 
-
   // The three steps from nothing to a first search. `auth login` opens the
   // browser (taproot-cli v0.24+), so a new user never handles an API key.
   const steps = [
@@ -421,8 +420,8 @@
   <!-- No tracking, no lock-in — the CLI and the MCP server speak the public API. -->
   <section class="border-t border-border py-10">
     <p class="text-sm leading-relaxed text-muted-foreground">
-      No tracking and no lock-in: the CLI and the MCP server call the same public endpoints the site
-      does, so anything you can click you can script. The endpoints are documented in the
+      No tracking and no lock-in: the CLI and the MCP server call the same public endpoints the site does, so anything
+      you can click you can script. The endpoints are documented in the
       <a href={resolve('/docs/api')} class="font-medium text-foreground underline-offset-4 hover:underline"
         >API reference</a
       >.

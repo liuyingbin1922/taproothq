@@ -80,7 +80,6 @@
   "web/src/lib/markColor.test.ts": 4,
   "web/src/lib/markColor.ts": 2,
   "web/src/lib/pipeline.ts": 6,
-  "web/src/lib/server/og/blog.ts": 4,
   "web/src/lib/server/og/brand.ts": 4,
   "web/src/lib/server/og/card.ts": 3,
   "web/src/lib/server/og/company.ts": 3,
