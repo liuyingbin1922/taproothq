@@ -112,7 +112,7 @@ WHERE failed_at IS NOT NULL
 // enrichment_outbox or semantic_outbox — so scheduling this one would answer the
 // give-up question differently for one queue than for the other nine. Worse, running it
 // would delete the only record that a removal was abandoned, which is exactly what
-// `taproot_queue_dead_letters{queue="search_delete_outbox"}` now publishes. Reaping is
+// `freehire_queue_dead_letters{queue="search_delete_outbox"}` now publishes. Reaping is
 // how a stranded population stops being visible, not how it gets fixed.
 //
 // What it would ALSO not fix: every enqueue is `ON CONFLICT (job_id) DO NOTHING` against

@@ -27,19 +27,14 @@ import (
 	"github.com/strelov1/freehire/internal/candidate/resumeextract"
 	"github.com/strelov1/freehire/internal/candidate/survey"
 	"github.com/strelov1/freehire/internal/candidate/talentnetwork"
-	"github.com/strelov1/freehire/internal/engage/changehook"
-	"github.com/strelov1/freehire/internal/engage/companyfeedback"
 	"github.com/strelov1/freehire/internal/engage/problemreport"
-	"github.com/strelov1/freehire/internal/engage/processreport"
 	"github.com/strelov1/freehire/internal/engage/reminder"
-	"github.com/strelov1/freehire/internal/engage/webhooknotify"
 	"github.com/strelov1/freehire/internal/identity/accountdelete"
 	"github.com/strelov1/freehire/internal/identity/auth"
 	"github.com/strelov1/freehire/internal/identity/billing"
 	"github.com/strelov1/freehire/internal/identity/promo"
 	"github.com/strelov1/freehire/internal/identity/userprofile"
 	"github.com/strelov1/freehire/internal/ingest/boardresolve"
-	"github.com/strelov1/freehire/internal/ingest/contribution"
 	"github.com/strelov1/freehire/internal/ingest/jdresolve"
 	"github.com/strelov1/freehire/internal/ingest/linkimport"
 	"github.com/strelov1/freehire/internal/ingest/moderation"
@@ -90,22 +85,19 @@ func Register(app *fiber.App, cfg Config) {
 	}
 	embedProgressH := newEmbedProgressHandlers(embedProgressSrc)
 	ogH := newOGHandlers(queries, cfg.Cache)
-	votesH := newVoteHandlers(queries, cfg.Pool)
-	companyWatchH := newCompanyWatchHandlers(queries)
-	communityH := newCommunityHandlers(queries)
-	// Feedback reuses communityH's persona minting (via communityPersonas) so a pseudonym
-	// matches the one discussion threads show; hence constructed after communityH.
-	companyProcessReportH := newCompanyProcessReportHandlers(processreport.New(queries, cfg.Pool))
-	companyFeedbackH := newCompanyFeedbackHandlers(companyfeedback.New(queries, cfg.Pool, communityPersonas{svc: communityH.community}))
-	// Contributions detect the ATS board from the URL alone (network-free), with a network
-	// fallback (boardresolve) that finds an ATS embedded in a company careers page.
-	contributionSvc := contribution.New(contribution.NewQueriesRepository(queries), boardresolve.New())
-	reportsH := newReportHandlers(queries)
-	ghostReportsH := newGhostReportHandlers(queries)
-	savedSearchH := newSavedSearchHandlers(queries)
-	subscriptionH := newSubscriptionHandlers(queries)
-	webhookH := newWebhookHandlers(queries, webhooknotify.NewNotifier())
-	changeWebhookH := newChangeWebhookHandlers(queries, changehook.NewSender())
+	cs := newCommunitySurface(queries, cfg)
+	votesH := cs.votesH
+	companyWatchH := cs.companyWatchH
+	communityH := cs.communityH
+	companyProcessReportH := cs.companyProcessReportH
+	companyFeedbackH := cs.companyFeedbackH
+	contributionSvc := cs.contributionSvc
+	reportsH := cs.reportsH
+	ghostReportsH := cs.ghostReportsH
+	savedSearchH := cs.savedSearchH
+	subscriptionH := cs.subscriptionH
+	webhookH := cs.webhookH
+	changeWebhookH := cs.changeWebhookH
 	profileSvc := userprofile.New(userprofile.NewQueriesRepository(queries))
 	preferenceSvc := userprofile.NewPreferenceService(userprofile.NewPreferenceQueriesRepository(queries))
 	// The candidate's own screening answers (visa, salary, notice period, relocation, ...),

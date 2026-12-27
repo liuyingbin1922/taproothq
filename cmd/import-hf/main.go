@@ -54,6 +54,7 @@ import (
 	"github.com/strelov1/freehire/internal/job/jobderive"
 	"github.com/strelov1/freehire/internal/job/jobhash"
 	"github.com/strelov1/freehire/internal/platform/db"
+	"github.com/strelov1/freehire/internal/platform/pgconv"
 	"github.com/strelov1/freehire/internal/platform/pgerr"
 	"github.com/strelov1/freehire/internal/platform/worker"
 )
@@ -708,11 +709,11 @@ func pointerValue[T any](v *T) string {
 }
 
 func pgtypeTime(t time.Time) pgtype.Timestamptz {
-	return pgtype.Timestamptz{Time: t, Valid: true}
+	return pgconv.Instant(t)
 }
 
 func pgtypeOptionalText(s string) pgtype.Text {
-	return pgtype.Text{String: s, Valid: s != ""}
+	return pgconv.Text(s)
 }
 
 func pgtypeOptionalInt(v *int) pgtype.Int4 {

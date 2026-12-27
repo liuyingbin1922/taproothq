@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -86,8 +85,9 @@ func TestLogoProxy(t *testing.T) {
 	// Miss caches 404 so repeated unknown logos cost one upstream fetch
 	_, _ = app.Test(httptest.NewRequest(http.MethodGet, "/api/v1/logo/Missing?domain=missing.example", nil))
 	_, _ = app.Test(httptest.NewRequest(http.MethodGet, "/api/v1/logo/Missing?domain=missing.example", nil))
-	// one for missing.example + html.example cached above etc.
-	fmt.Sprint(calls.Load())
+	if got := calls.Load(); got != 3 {
+		t.Fatalf("expected cached miss to avoid repeat upstream calls, got %d calls", got)
+	}
 }
 
 func TestAddDirectAndInferred(t *testing.T) {

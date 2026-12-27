@@ -128,7 +128,7 @@ WHERE id IN (
 // 138 behind a closed job, the oldest queued eight days earlier.
 //
 // Dead-lettered rows (failed_at set) are deliberately left alone: they are a deliberate
-// record of repeated failure and are surfaced as taproot_queue_dead_letters, so reaping
+// record of repeated failure and are surfaced as freehire_queue_dead_letters, so reaping
 // them here would erase the evidence rather than the garbage.
 //
 // Bounded by max_rows so one drain run cannot turn into an unbounded delete on the first

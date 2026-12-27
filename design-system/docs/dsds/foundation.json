@@ -6,7 +6,7 @@
       "type": "foundation",
       "category": "color",
       "name": "Color",
-      "description": "Semantic color tokens — background, foreground, surfaces, brand family, destructive, border, input, ring.",
+      "description": "Semantic color tokens \u2014 background, foreground, surfaces, brand family, destructive, border, input, ring.",
       "source": {
         "file": "../../tokens/color.tokens.json",
         "path": ""
@@ -49,7 +49,15 @@
         "chart-2",
         "chart-3",
         "chart-4",
-        "chart-5"
+        "chart-5",
+        "paper",
+        "surface",
+        "ink",
+        "muted-ink",
+        "line",
+        "sage",
+        "clay",
+        "gold"
       ]
     },
     {
@@ -90,6 +98,7 @@
       },
       "tokens": [
         "font-sans",
+        "font-display",
         "font-mono",
         "font-size-xs",
         "font-size-sm",
@@ -99,13 +108,18 @@
         "font-size-2xl",
         "font-size-3xl",
         "font-size-4xl",
+        "font-size-display-sm",
+        "font-size-display-md",
+        "font-size-display-lg",
+        "font-size-display-xl",
         "font-weight-normal",
         "font-weight-medium",
         "font-weight-semibold",
         "font-weight-bold",
         "line-height-tight",
         "line-height-normal",
-        "line-height-relaxed"
+        "line-height-relaxed",
+        "line-height-display"
       ]
     },
     {

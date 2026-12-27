@@ -90,7 +90,7 @@ All configuration comes from environment variables (see [`.env.example`](.env.ex
 
 Never commit `.env` or live credentials.
 
-## Data sources & scheduling
+## Data sources
 
 The API server only serves HTTP. Crawling, LLM enrichment, search indexing, lifecycle sweeps and billing reconciliation run as **run-once worker binaries** (`ls cmd/`), typically launched from cron:
 
@@ -115,9 +115,11 @@ The single-host cron helpers (repo `worker.sh` and `deploy/`):
 ### Adding a source
 
 - **Add a company board:** submit it through the site's board-contribution form, or run:
+
   ```bash
   go run ./cmd/add-board --provider=greenhouse --board=acme --company="Acme" --apply
   ```
+
   The provider must exist in the adapter registry (`internal/ingest/sources`) and boardless feeds take an empty `--board`.
 - **Add an adapter:** implement `Source` in `internal/ingest/sources` (or a family package such as `sources/aggregators`), register it in `sources.All`, keep source attribution (`sourceId` / `sourceUrl`), and add a fixture-based test. Board IDs and company slugs belong in the `boards` catalog, never hardcoded in adapter code.
 

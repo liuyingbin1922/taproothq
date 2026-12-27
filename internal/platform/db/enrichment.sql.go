@@ -144,7 +144,7 @@ type DeleteIneligibleEnrichmentOutboxRow struct {
 // if the job becomes eligible again.
 //
 // Dead-lettered rows (failed_at set) are deliberately left alone, exactly as in the search
-// reaper: they are a record of repeated failure, surfaced as taproot_queue_dead_letters,
+// reaper: they are a record of repeated failure, surfaced as freehire_queue_dead_letters,
 // so reaping them would erase the evidence rather than the garbage.
 //
 // Bounded by max_rows so one enrich run cannot turn into an unbounded delete on the first

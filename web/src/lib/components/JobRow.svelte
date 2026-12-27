@@ -14,13 +14,11 @@
   import { foreignContentLang } from '#lib/seo.js';
   import { EntityLogo } from '#lib/ui/index.js';
   import { locale } from '#lib/i18n/currentLocale.svelte.js';
-  import { ghostBadge, supersedesReality } from '#lib/ghost.js';
+  import { supersedesReality } from '#lib/ghost.js';
   import { realityBadge } from '#lib/reality.js';
   import CredentialBadge from './CredentialBadge.svelte';
   import BackerBadge from './BackerBadge.svelte';
   import { credentialBadges } from '#lib/credentials.js';
-  import { directApplyTooltip } from './DirectApplyBadge.svelte';
-  import { appliedCompanyTooltip } from './AppliedCompanyBadge.svelte';
   import JobRowApplyGate from './JobRowApplyGate.svelte';
   import { JobCardActions } from './jobCardActions.svelte';
   import JobRowCornerActions from './JobRowCornerActions.svelte';
@@ -42,8 +40,8 @@
     rowViews,
   } from './jobRowFacts';
   import type { JobRowProps } from './JobRow.props';
-  import { countryLabel, skillLabel } from '#lib/facets.js';
   import { backerBadges } from '#lib/backers.js';
+  import { rowLinkTooltip, rowSummaryText } from './jobRowLinkText';
   import { timeAgo } from '#lib/utils.js';
   import { cardFreshnessBadges } from '#lib/freshness.js';
   import { hasViewed } from '#lib/viewedJobs.svelte.js';
@@ -195,7 +193,7 @@
   const uid = $props.id();
   const summaryId = `${uid}-summary`;
   const summary = $derived(
-    [
+    rowSummaryText([
       isViewed ? 'Viewed' : '',
       appliedToCompany ? 'Applied to this company' : '',
       job.location ?? '',
@@ -204,29 +202,29 @@
       salary ?? '',
       equity ?? '',
       questions ?? '',
-    ]
-      .filter(Boolean)
-      .join(', '),
+    ]),
   );
 
   // The stretched link receives pointer hits instead of the metadata underneath.
   // Keep full labels and badge evidence available in its native card-wide tooltip.
   const linkTooltip = $derived(
-    [
+    rowLinkTooltip({
       linkName,
       summary,
-      directApply ? directApplyTooltip : '',
-      appliedToCompany ? appliedCompanyTooltip : '',
-      shownSkills.length ? `Skills: ${shownSkills.map(skillLabel).join(', ')}` : '',
-      ...(job.countries ?? []).slice(0, MAX_FLAGS).map(countryLabel),
-      ...freshness.map((badge) => badge.tooltip),
-      supersedesReality(ghost, locale()) ? ghostBadge(ghost, locale())?.tooltip : realityBadge(reality)?.tooltip,
-      ...(!hideCompany ? credentials.map((badge) => badge.tooltip) : []),
-      ...(!hideCompany ? backerBadges(job.collections).map((badge) => badge.alt) : []),
-      job.ai_interview_reports ? `AI interview reports: ${job.ai_interview_reports}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n'),
+      directApply,
+      appliedToCompany,
+      shownSkills,
+      countries: job.countries ?? [],
+      maxFlags: MAX_FLAGS,
+      freshnessTooltips: freshness.map((badge) => badge.tooltip),
+      ghost,
+      reality,
+      credentialTooltips: credentials.map((badge) => badge.tooltip),
+      backerAlts: backerBadges(job.collections).map((badge) => badge.alt),
+      aiInterviewReports: job.ai_interview_reports,
+      locale: locale(),
+      hideCompany,
+    }),
   );
 
   // Apply-intent — fired regardless of auth, the same event and shape the job page's own

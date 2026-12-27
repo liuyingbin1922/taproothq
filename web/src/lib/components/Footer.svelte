@@ -88,9 +88,6 @@
     },
   ];
 
-  // External profiles: open in a new tab, each rendered with its ProviderIcon brand
-  // mark. All follow the muted text colour (so they match and hover works). Shared
-  // with the /signin brand panel — see #lib/socialLinks.
 
   // A strip below the four groups rather than a fifth column: the grid is
   // sm:grid-cols-4, and ten links would not fit one anyway. Kept out of `groups`

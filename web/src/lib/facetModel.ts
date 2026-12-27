@@ -97,6 +97,9 @@ export function filtersToParams(f: JobFilters): URLSearchParams {
   for (const def of FACETS) {
     const st = f.facets[def.param];
     if (!st) continue;
+    // Default tech-role focus is implicit on a bare /jobs URL so the canonical
+    // feed stays indexable at /jobs while still rendering the tech view.
+    if (def.param === 'is_tech' && st.exclude.length === 0 && st.include.length === 1 && st.include[0] === 'tech') continue;
     if (st.include.length > 0) p.set(def.param, st.include.join(','));
     if (st.exclude.length > 0) p.set(`${def.param}_exclude`, st.exclude.join(','));
     // AND-mode is per facet and only meaningful with more than one included value.
@@ -203,7 +206,8 @@ export function filtersFromParams(p: URLSearchParams): JobFilters {
     // list keyed by value, and Svelte throws `each_key_duplicate` on hydration.
     const exclude = [...new Set(splitParamValues(p.getAll(`${def.param}_exclude`)))];
     const excludeSet = new Set(exclude);
-    const include = [...new Set(splitParamValues(p.getAll(def.param)))].filter((v) => !excludeSet.has(v));
+    let include = [...new Set(splitParamValues(p.getAll(def.param)))].filter((v) => !excludeSet.has(v));
+    if (def.param === 'is_tech' && !p.has('is_tech') && exclude.length === 0) include = ['tech'];
     const matchAll = p.get(`${def.param}_mode`) === 'and';
     f.facets[def.param] = { include, exclude, matchAll };
   }
@@ -344,7 +348,9 @@ export function activeFilterCount(f: JobFilters): number {
   let n = 0;
   for (const def of FACETS) {
     const st = f.facets[def.param];
-    if (st) n += st.include.length + st.exclude.length;
+    if (!st) continue;
+    if (def.param === 'is_tech' && st.exclude.length === 0 && st.include.length === 1 && st.include[0] === 'tech') continue;
+    n += st.include.length + st.exclude.length;
   }
   if (f.visa) n += 1;
   if (f.hideAIInterview) n += 1;

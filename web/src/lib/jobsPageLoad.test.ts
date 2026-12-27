@@ -25,13 +25,11 @@ describe('jobs page search validation', () => {
     });
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
-  it('redirects a bare feed URL to tech roles and keeps explicit is_tech values', async () => {
-    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [], meta: { total: 0 } }));
+  it('serves a bare feed URL as tech roles with 200 and keeps explicit is_tech values', async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ data: [], meta: { total: 0 } }));
     const bare = new URL('https://taproot.test/jobs');
-    await expect(load({ url: bare, fetch: fetchImpl, request: new Request(bare) } as unknown as Parameters<typeof load>[0])).rejects.toMatchObject({
-      status: 307,
-      location: '/jobs?is_tech=tech',
-    });
+    const bareRes = await load({ url: bare, fetch: fetchImpl, request: new Request(bare) } as unknown as Parameters<typeof load>[0]);
+    expect(bareRes).toMatchObject({ filterParams: 'is_tech=tech' });
     const nonTech = new URL('https://taproot.test/jobs?is_tech=non_tech');
     const res = await load({ url: nonTech, fetch: fetchImpl, request: new Request(nonTech) } as unknown as Parameters<typeof load>[0]);
     expect(res).toMatchObject({ filterParams: 'is_tech=non_tech' });
@@ -51,7 +49,7 @@ describe('jobs page search validation', () => {
 
     await expect(load(event('go OR rust', fetchImpl))).resolves.toMatchObject({
       initial: { items: [], total: 0 },
-      filterParams: 'q=go+OR+rust',
+      filterParams: 'q=go+OR+rust&is_tech=tech',
       pageNumber: 1,
     });
   });

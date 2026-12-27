@@ -2,7 +2,6 @@ package handler
 
 import (
 	"context"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -12,10 +11,10 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/strelov1/freehire/internal/dict/normalize"
+	"github.com/strelov1/freehire/internal/job/logodomain"
 	"github.com/strelov1/freehire/internal/platform/safehttp"
 )
 
@@ -46,7 +45,7 @@ type domainCacheItem struct {
 // browser never talks to a third-party favicon service directly. A 404 tells the
 // client's EntityLogo to draw its initials monogram instead.
 type logoProxy struct {
-	pool               *pgxpool.Pool
+	sources            func(ctx context.Context, slug string) (string, []string, bool)
 	http               *http.Client
 	faviconURL         func(domain string) string
 	fallbackFaviconURL func(domain string) string
@@ -58,7 +57,9 @@ type logoProxy struct {
 
 func registerLogoProxy(api fiber.Router, pool *pgxpool.Pool) {
 	p := &logoProxy{
-		pool: pool,
+		sources: func(ctx context.Context, slug string) (string, []string, bool) {
+			return logodomain.CompanyLogoSources(ctx, pool, slug)
+		},
 		http: safehttp.NewClient(15 * time.Second),
 		faviconURL: func(domain string) string {
 			return "https://icons.duckduckgo.com/ip3/" + domain + ".ico"
@@ -90,11 +91,15 @@ func cleanLogoDomain(raw string) string {
 }
 
 func (p *logoProxy) lookupDomains(ctx context.Context, name string) ([]string, bool) {
-	if p.pool == nil {
+	if p.sources == nil {
 		return nil, false
 	}
 	slug := normalize.CompanySlug(name)
 	if slug == "" {
+		return nil, false
+	}
+	website, urls, cacheable := p.sources(ctx, slug)
+	if !cacheable {
 		return nil, false
 	}
 	var out []string
@@ -105,32 +110,7 @@ func (p *logoProxy) lookupDomains(ctx context.Context, name string) ([]string, b
 			out = append(out, d)
 		}
 	}
-
-	var raw string
-	err := p.pool.QueryRow(ctx, `
-		SELECT COALESCE(NULLIF(domains[1], ''), company_info->>'feed_website', '')
-		FROM companies WHERE slug = $1 LIMIT 1`, slug).Scan(&raw)
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return nil, false
-	}
-	add(cleanLogoDomain(raw))
-
-	rows, err := p.pool.Query(ctx, `
-		SELECT COALESCE(NULLIF(application_url, ''), url)
-		FROM jobs
-		WHERE company_slug = $1 AND closed_at IS NULL AND COALESCE(NULLIF(application_url, ''), url) <> ''
-		LIMIT 16`, slug)
-	if err != nil {
-		return out, true
-	}
-	defer rows.Close()
-	var urls []string
-	for rows.Next() {
-		var u string
-		if rows.Scan(&u) == nil {
-			urls = append(urls, u)
-		}
-	}
+	add(cleanLogoDomain(website))
 	addDirectAndInferred(urls, add)
 	return out, true
 }

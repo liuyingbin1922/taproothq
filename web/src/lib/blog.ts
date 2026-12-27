@@ -6,7 +6,7 @@
 
 /** A post is either a short release note (`changelog`) or a long-form `article`.
  *  One feed, two tiers — see the blog-changelog design (D6). */
-export type PostType = 'changelog' | 'article';
+type PostType = 'changelog' | 'article';
 
 const POST_TYPES: readonly PostType[] = ['changelog', 'article'];
 

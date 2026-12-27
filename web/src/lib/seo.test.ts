@@ -11,7 +11,6 @@ import {
   metaDescription,
 } from './seo';
 import { jobPostingJsonLd } from './seoJobPosting';
-import { companyLogoUrl } from './logo';
 import type { Job, JobCard } from './types';
 
 // A job carrying the fields jobPostingJsonLd reads; tests spread the facts under test.
@@ -454,6 +453,7 @@ describe('jobsFeedSeo', () => {
   it('keeps the unfiltered feed canonical to /jobs and indexable', () => {
     expect(jobsFeedSeo(at(''))).toEqual({ canonical: `${ORIGIN}/jobs`, robots: undefined });
     expect(jobsFeedSeo(at('?page=3'))).toEqual({ canonical: `${ORIGIN}/jobs?page=3`, robots: undefined });
+    expect(jobsFeedSeo(at('?is_tech=tech'))).toEqual({ canonical: `${ORIGIN}/jobs`, robots: undefined });
   });
 
   // Chrome's Share button copies the canonical URL: a filtered feed must name its filters.
