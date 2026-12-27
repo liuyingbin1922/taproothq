@@ -10,7 +10,7 @@ tags:
 draft: false
 ---
 
-Open [freehire.me/companies/towa](https://freehire.me/companies/towa) a week ago and
+Open [taproot.me/companies/towa](https://taproothq.work/companies/towa) a week ago and
 you'd have seen the same job five times in a row:
 
 ```
@@ -28,7 +28,7 @@ postings the same job, and when do they only look alike?**
 
 ## The collapse we already had
 
-freehire clusters reposts of one role behind a single canonical card. The key is a
+taproot clusters reposts of one role behind a single canonical card. The key is a
 `role_fingerprint` — a hash of the company, the normalized title, and the description —
 deliberately **excluding** location, so the same role reposted in another city folds into
 one card with an "openings across cities" list underneath.
@@ -134,6 +134,4 @@ they'll never see. The safe path isn't a cleverer similarity score — it's pick
 that *earns a wide margin* between "same" and "merely similar," and defaulting to leaving
 things split when the margin is thin.
 
-The whole pipeline is open source — the fingerprinting, the collapse, and the spikes that
-killed the wrong ideas are all in the repo. If that's your kind of thing, a
-[⭐ on GitHub](https://github.com/strelov1/freehire) helps others find it.
+Want to browse deduplicated openings directly? Search live roles on [taproot](/jobs), where reposts of the same role are collapsed into one card.

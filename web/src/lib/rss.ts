@@ -32,7 +32,7 @@ export function blogRssXml(posts: PostMeta[], origin: string): string {
   <channel>
     <title>taproot blog</title>
     <link>${escapeXml(`${origin}/blog`)}</link>
-    <description>Product updates and articles from taproot.</description>
+    <description>Guides and market insights on tech jobs, remote work and job search from taproot.</description>
 ${items}
   </channel>
 </rss>

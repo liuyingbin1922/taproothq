@@ -22,7 +22,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/hire ./cmd/server
       ./cmd/backfill-derive ./cmd/liveness ./cmd/notify ./cmd/import-collections \
       ./cmd/recount-companies ./cmd/migrate ./cmd/import-hf \
       ./cmd/search-drain ./cmd/rollup-stats ./cmd/rollup-facets ./cmd/reindex-companies ./cmd/billing-sync ./cmd/embed \
-      ./cmd/gmail-sync ./cmd/capture-apply-form
+      ./cmd/gmail-sync ./cmd/capture-apply-form ./cmd/search-ping
 
 # --- typst stage: fetch the pinned, statically-linked typst binary used to render CV
 # PDFs (internal/cv). The musl build is fully static, so it runs on distroless/static;

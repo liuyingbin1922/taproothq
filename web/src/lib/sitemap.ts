@@ -138,7 +138,7 @@ export const STATIC_PATHS = [
   // infrastructure ahead of need.
   '/discussions',
   // The data and API surfaces. Indexable pages that carry the site's most citable
-  // material — live catalogue figures (/open), market rollups (/trends), the API
+  // material — market rollups, live source breakdowns and the API
   // reference — so they belong in the sitemap even though nothing links to some of
   // them from the feed.
   // The market rollups. /analytics was reachable from the header menu and from

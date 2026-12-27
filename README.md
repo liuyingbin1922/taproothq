@@ -123,6 +123,10 @@ The single-host cron helpers (repo `worker.sh` and `deploy/`):
   The provider must exist in the adapter registry (`internal/ingest/sources`) and boardless feeds take an empty `--board`.
 - **Add an adapter:** implement `Source` in `internal/ingest/sources` (or a family package such as `sources/aggregators`), register it in `sources.All`, keep source attribution (`sourceId` / `sourceUrl`), and add a fixture-based test. Board IDs and company slugs belong in the `boards` catalog, never hardcoded in adapter code.
 
+## Content & SEO blog
+
+The blog lives at `/blog` (`web/src/routes/blog` + curated posts in `web/src/posts/`). To add a post from an outline, follow [docs/blog-guide.md](docs/blog-guide.md). Sitemap entries for posts are generated automatically into `/sitemap-pages.xml`.
+
 ## Repository layout
 
 ```

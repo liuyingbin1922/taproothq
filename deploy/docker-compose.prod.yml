@@ -127,6 +127,8 @@ services:
       # The origin every outbound apply link carries. Defaults to the brand domain, which a
       # self-hosted deployment does not own; set it to the public origin in use.
       OUTBOUND_ORIGIN: "${OUTBOUND_ORIGIN:-}"
+      # IndexNow key for hourly search-ping (file <key>.txt lives in web/static).
+      INDEXNOW_KEY: "${INDEXNOW_KEY:-}"
       # Account mail (verification, password reset) needs a transport and a From address.
       # SMTP_URL (smtps://user:password@host:465) wins over SES when set; AWS_REGION only
       # gates the mail path when a relay is used, so any region will do there.

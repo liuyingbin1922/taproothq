@@ -51,6 +51,7 @@
     {
       title: 'Resources',
       links: [
+        { label: 'Blog', href: resolve('/blog') },
         { label: 'How it works', href: resolve('/how-it-works') },
         { label: 'Discussions', href: resolve('/discussions') },
         { label: 'Insights', href: resolve('/insights') },

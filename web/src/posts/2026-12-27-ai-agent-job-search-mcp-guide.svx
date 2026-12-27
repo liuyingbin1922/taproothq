@@ -1,0 +1,81 @@
+---
+title: "How to run your tech job search with an AI agent over MCP"
+date: 2026-12-27
+summary: "Connect Claude, ChatGPT or your coding agent to taproot's live job catalogue over MCP. Search real openings, compare employers and track applications without leaving the chat."
+type: article
+tags:
+  - mcp
+  - ai-agents
+  - job-search
+draft: false
+---
+
+Most job hunting in a browser is repetitive context switching: open twelve tabs, copy a job description into a notes file, paste a company name into a spreadsheet, forget which version of your CV you sent where.
+
+Model Context Protocol (MCP) replaces that loop with a tool call. Your AI assistant connects directly to a job catalogue's API, searches live postings with structured filters, and can help you keep track of what you applied to — while you stay in the conversation.
+
+Taproot runs a hosted MCP server at `https://taproothq.work/api/v1/mcp`. Setup takes a few minutes and public job search works without a key.
+
+## What an MCP connection to taproot can do
+
+Instead of scraping HTML pages (which breaks layouts and misses fields), your agent calls structured tools backed by our public API:
+
+- **Search openings** with real filters: keywords, skills, seniority, country or region, work mode, and visa sponsorship.
+- **Read a specific job** with its full description, company slug and direct employer apply link.
+- **Look up companies and facets** so your agent uses valid filter values instead of inventing location strings.
+- **Track applications** in your own account once you sign in (saving jobs, moving stages on your tracking board).
+
+Every result comes back with its source attribution and URL, so your agent can show you where each posting came from rather than summarising an anonymous snippet.
+
+## Connect in three ways
+
+The full step-by-step instructions for each client live on our [MCP setup page](/mcp). In short, you have three paths depending on how much you want to connect:
+
+### 1. Claude (claude.ai or Claude Desktop)
+
+On our [MCP page](/mcp) copy the connector URL (`https://taproothq.work/api/v1/mcp`) and add it as a custom connector. During sign-in you authorise with your taproot account over OAuth — no API key is copied by hand — or use unauthenticated read-only search if you only want to browse jobs.
+
+### 2. ChatGPT
+
+Taproot's MCP server works with ChatGPT's developer-mode connectors as well. Add the same MCP endpoint URL on the [ChatGPT](/chatgpt) setup guide page and sign in through the browser prompt.
+
+### 3. Coding agents (Claude Code, Cursor, Codex and others)
+
+For CLI-based agents, the cleanest option is either the remote MCP URL or our [taproot CLI](/cli), which wraps the same public API in one small binary. You can also use a personal API key created in your account settings under API keys, passed as `Authorization: Bearer <token>`.
+
+Prefer the command line or a local script? The full HTTP API is documented at [docs/api](/docs/api) and needs no key for basic search.
+
+## Prompts that actually produce good results
+
+An agent is only as good as the filters you give it. "Find me a remote job" produces noise because the agent has to guess your seniority, stack and location eligibility. These patterns work much better:
+
+**Targeted search with hard constraints**
+
+> Using taproot, find 10 backend engineer roles with Go or Rust that are remote and tagged for visa sponsorship. Exclude senior staff/principal levels unless listed as mid-senior. Return a table with title, company, countries listed, and the employer apply URL.
+
+**Compare employers by hiring footprint**
+
+> Pick five companies from those results that have the most open roles in my time zone and summarise what teams they are scaling.
+
+**Shortlist and track in one pass**
+
+> Show me the three strongest matches from my shortlist and explain which skills on each posting overlap with my CV. Save the two I approve to my tracking list.
+
+Notice the division of labour: **the MCP server supplies verified, structured data; your agent reasons over it**. That is the difference between an agent guessing from memory of old training data and an agent reading today's postings.
+
+## Why the data underneath matters more than the prompt
+
+AI job-hunting demos often look impressive until the agent recommends three roles that closed a month ago, or five copies of the same position reposted by different aggregators.
+
+Two properties matter when an agent queries a catalogue:
+
+1. **Freshness against the source.** Postings have to be re-checked against employer boards and closed when the employer closes them — not left open forever in an index.
+2. **Deduplication.** If the same role at one company appears five times across mirrors, an agent ranking "top five matches" returns one job five times.
+
+Taproot indexes directly from ATS boards (Greenhouse, Lever, Ashby and others) and public feeds, normalises them into one schema, and collapses duplicates. We wrote about what that looks like across 78 different applicant-tracking systems in [78 applicant-tracking systems, one schema](/blog/2026-07-20-what-78-ats-apis-taught-us), and about how we spot listings nobody is actually filling in [our ghost-jobs analysis](/blog/2026-11-18-how-long-job-postings-really-stay-up).
+
+## Keep a human on the apply button
+
+Let your agent search, shortlist, and draft — but review every application before it goes out. Tailoring a CV to a real posting is genuinely useful; blasting hundreds of unreviewed applications with generic text is a fast way to get filtered out by ATS screening or employer blocklists.
+
+Start with a real search today: open the [MCP guide](/mcp) to connect your client, or browse [live roles on taproot](/jobs) in your browser first so you can see the quality of the listings your agent will be reading.

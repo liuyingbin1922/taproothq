@@ -10,7 +10,7 @@ tags:
 draft: false
 ---
 
-freehire's promise is boring on purpose: every posting, normalized into one
+taproot's promise is boring on purpose: every posting, normalized into one
 shape, deduplicated, linking back to the company's own careers page. The boring
 part is the point. The unglamorous part is that "one shape" hides a long tail of
 applicant-tracking systems that agree on almost nothing about how you're supposed
@@ -26,7 +26,7 @@ A handful of platforms make aggregation genuinely boring — the good kind. Leve
 (`api.lever.co/v0/postings`), Ashby (`api.ashbyhq.com/posting-api/job-board`),
 Greenhouse, SmartRecruiters: a public, documented JSON endpoint per board, sane
 pagination, stable field names. You point an adapter at a company's board token
-and you're done. Most of the long tail of company entries in freehire — one line
+and you're done. Most of the long tail of company entries in taproot — one line
 of YAML each — rides on these four, because adding a company is trivial when the
 platform already speaks clean JSON.
 
@@ -71,15 +71,11 @@ before it becomes pixels.
 
 ## The takeaway
 
-One schema is worth the tax. From the outside freehire looks like a single feed
+One schema is worth the tax. From the outside taproot looks like a single feed
 with faceted filters; underneath, every one of those 78 platforms needed its own
 answer to the same three questions — how do I list, how do I paginate, how do I
 read one posting. The value isn't any single adapter. It's that once a posting
 clears the pipeline, nothing downstream — search, dedup, the API, you — has to
 care which of these worlds it came from.
 
-The whole pipeline and the full per-source breakdown are open source; the
-[Sources table in the README](https://github.com/strelov1/freehire#sources) lists
-every platform and its live count. If that kind of thing is useful to you — or you
-just like jobs straight from the source — a
-[⭐ on GitHub](https://github.com/strelov1/freehire) helps other people find it.
+Every source we read is listed on the public [Sources page](https://taproothq.work/sources), with live counts and crawl times. You can also search all of them at once on [taproot](https://taproothq.work/jobs).

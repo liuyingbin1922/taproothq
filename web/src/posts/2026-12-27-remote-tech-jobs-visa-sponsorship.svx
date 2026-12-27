@@ -1,0 +1,81 @@
+---
+title: "Remote tech jobs with visa sponsorship: how to search without wasting applications"
+date: 2026-12-27
+summary: "Remote and visa sponsorship are not opposites, but most job boards blur them. Here is how to find remote roles that genuinely sponsor a work visa, and how to verify one before applying."
+type: article
+tags:
+  - visa-sponsorship
+  - remote-work
+  - job-search
+draft: false
+---
+
+A job ad says "Remote". You tailor your CV, write a cover letter, and mention that you need visa sponsorship — only to get an automated rejection two days later, or to read in the final round that the team can only hire in one country.
+
+The confusion happens because **remote describes where you sit, and visa sponsorship describes which country employs you**. Those are two separate filters, and a role can be strong on one and hopeless on the other.
+
+This guide breaks down what to look for and gives you a repeatable way to search for roles that fit both constraints.
+
+## Why "remote" rarely means "work from anywhere"
+
+When an employer posts a remote role, they usually mean one of four things:
+
+1. **Country-bound remote.** You work remotely inside one specific country, because the company has a legal entity and payroll there (or employs through an Employer of Record limited to that country).
+2. **Region-bound remote.** Hiring is limited to a region such as the EU, UK, LATAM or APAC — often for time-zone overlap, tax treaties or labour-law reasons.
+3. **Relocation + visa sponsorship.** The role is remote *or* hybrid at headquarters, and the company will relocate you and sponsor your work visa in the country where the legal entity sits.
+4. **True work-from-anywhere.** You can live in (almost) any country. Even here, you typically remain responsible for your own work permit or digital-nomad visa, and the company pays you as a contractor or through an EOR.
+
+Most rejections of candidates asking for sponsorship come from applying to category 1 or 2 assuming category 3.
+
+## A four-step search that separates the two
+
+### 1. Start with roles where sponsorship is explicit, not implied
+
+Don't infer visa sponsorship from a big logo or a fancy benefits page. Filter for postings where sponsorship is stated or tagged on the listing itself.
+
+On taproot, turn on the visa sponsorship filter when browsing roles: [browse roles tagged for visa sponsorship](/jobs?visa_sponsorship=true). Every job on taproot carries its source link back to the employer's own career page, so you can confirm the wording on the original posting in one click.
+
+### 2. Read the location block as a legal sentence, not a lifestyle perk
+
+Look for exact phrases in the posting and treat them literally:
+
+- *"Remote — Germany"* or *"Germany (Remote)"*: you must reside in Germany. If the company is German and hires non-EU citizens into this entity, it can sponsor a German visa — but you will likely be expected to live in Germany.
+- *"Remote — Americas (UTC-5 to UTC-3)"*: this is a time-zone constraint, not a visa promise. Expect contractor paperwork unless the employer has entities across those countries.
+- *"London or Remote (UK)"*: UK-only employment; sponsorship usually means relocation to the UK.
+
+### 3. Check the country and region tags on the posting
+
+Before applying, check which countries are listed in the job's metadata on taproot. When a posting lists multiple countries, the employer is often already hiring across borders — a better signal than a generic "Remote" label on an aggregator.
+
+If you want to explore how specific employers hire globally, look up their open roles on the [companies directory](/companies) and see which locations repeat across their postings. A company advertising roles in ten countries in one month has cross-border payroll working; a company advertising only in one city rarely sponsors for a junior or mid-level role.
+
+### 4. Put your location and sponsorship need in the first five lines
+
+Recruiters skim. If you need sponsorship, state three facts cleanly near the top of your CV or application profile:
+
+> Based in [city, country]. Eligible for [current permit, if any], open to relocation to [target country]. Require work visa sponsorship from [date / notice period].
+
+This saves both sides time. On roles that *explicitly* say sponsorship is available, naming it clearly signals you read the requirements rather than mass-applying.
+
+## Where to look by target market
+
+Different visa systems favour different employers. Rather than searching "visa sponsorship jobs" generically, align your search with the country you want to be employed in:
+
+- **United States (H-1B and similar):** sponsorship is concentrated in mid-to-large companies and well-funded startups. Prioritise seniority or scarce skills — competition on generic roles is extreme.
+- **Europe (EU Blue Card, national skilled-worker visas):** employers sponsor much more readily for backend, infrastructure, data and security roles where local supply is thin. Read the role's stated country of employment first.
+- **United Kingdom (Skilled Worker visa):** employers must hold a sponsor licence. Checking whether a company already sponsors on the official register beats guessing from job ads.
+
+## What to check on the employer's career page before applying
+
+Taproot links back to the original posting on the employer's career board so you can verify four things in under a minute:
+
+- Does the apply button lead to the company's own ATS (Greenhouse, Lever, Ashby, Workday), or a reposted listing on an aggregator?
+- Is the posting still open on the employer's own site, or is the aggregator carrying a stale copy? Aggregators frequently keep reposted listings alive weeks after the original closed — one reason we deduplicate and cross-check postings, which we explain in [our data on stale listings](/blog/2026-11-18-how-long-job-postings-really-stay-up).
+- Is there a dedicated "Work authorisation" or "Will you require sponsorship now or in the future?" question on the form? If yes, answer honestly — lying on that field almost always kills the offer later at background check.
+- Does the form ask for country of residence separately from city? That tells you the employer tracks legal eligibility per country.
+
+## Search narrower, apply fewer times
+
+A tight search for roles that match your country, time-zone overlap and sponsorship status beats sending fifty generic applications a day.
+
+You can combine sponsorship, work mode and location filters directly in [taproot search](/jobs), or set up an alert so new matching postings come to you instead of re-running the search by hand. If you use an AI assistant, you can also query the same catalogue from your agent — see our [MCP guide for job search](/blog/2026-12-27-ai-agent-job-search-mcp-guide).

@@ -1,0 +1,61 @@
+---
+title: "Remote tech jobs by time zone: how to find roles that fit your working hours"
+date: 2026-12-27
+summary: "A remote job in New York can mean 8 a.m. in New York and 10 p.m. where you live. How to read time-zone requirements and filter for roles you can actually work sustainably."
+type: article
+tags:
+  - remote-work
+  - time-zones
+  - job-search
+draft: false
+---
+
+"Remote — Worldwide" is the most misunderstood label in tech hiring. To a candidate in Southeast Asia it can sound like freedom to work local hours. To the hiring manager it often means "we need you online when our team in San Francisco is awake".
+
+Before you apply to a remote role, decode three separate requirements that job ads often mash into one line: **where you live, which hours you overlap, and who employs you**.
+
+## Decode the three most common remote phrasings
+
+**1. "Remote (US)" or "Remote — Europe"**
+This is a location boundary, not a clock-time boundary. A company restricted to US employment cannot employ you as a full-time US employee from another country just because your clock matches. If you live outside the region, look for roles that also list contractor or EOR options.
+
+**2. "Remote anywhere — overlap 4 hours with UTC-8"**
+This is a clock-time requirement, and it is the one worth reading twice. Four hours of overlap with Pacific Time (UTC-8 in winter, UTC-7 in summer) means roughly 17:00–21:00 UTC — workable for Europe, a night shift for East Asia or Australia.
+
+**3. "Work from anywhere" with no overlap note**
+Check the interview schedule before assuming there is no overlap requirement. Ask early: *"What time-zone overlap does the team expect day to day?"* The answer tells you more than the job ad.
+
+## A quick way to estimate overlap without mental timezone math
+
+Convert the team's core hours (usually 09:00–17:00 local) into UTC, then compare with your own 08:00–20:00 window. A few examples:
+
+| Team location | Standard team hours in UTC | Easy overlap for | Hard overlap for |
+|---|---|---|---|
+| San Francisco (PST/PDT) | 17:00–01:00 (winter) / 16:00–00:00 (summer) | Latin America, West Europe (late afternoon/evening) | East Asia, Australia (late night to early morning) |
+| New York (EST/EDT) | 14:00–22:00 (winter) / 13:00–21:00 (summer) | Latin America, Europe, Middle East, East Africa | Southeast Asia, Australia (evening to midnight) |
+| London / Central Europe (UTC+0/+1/+2) | 08:00–16:00 to 09:00–17:00 UTC | Europe, Africa, West Asia, Western China (afternoon) | US West Coast (early morning), Australia (late night) |
+| Singapore (UTC+8) | 01:00–09:00 UTC | All of APAC, parts of China, East Africa mornings | US East/West Coast (evenings), Europe evenings |
+
+Notice that **time zones shift with daylight saving**. A schedule that overlaps nicely in March can move an hour off in November.
+
+## Search by role and region together, not keyword alone
+
+Searching `"remote worldwide"` in a general job board returns thousands of stale or mislabelled listings. A more reliable workflow:
+
+1. Start with a real skill or role query — for example backend engineer, data engineer or DevOps — on [taproot](/jobs).
+2. Narrow by work mode and region facets so you only see roles open to where you live or the overlap zone you can sustain.
+3. Prefer roles indexed directly from employer career boards. Reposted aggregator listings often strip the original country restriction and label everything "Remote" — one of the reasons candidates get screened out after applying.
+
+You can also browse curated remote landing pages such as [remote job collections](/collections) to start from a smaller, pre-filtered set.
+
+## Questions to ask the recruiter before round two
+
+Put these in writing early — a two-sentence email saves two weeks of interviews:
+
+- *"Which countries are eligible for employment or EOR for this role?"*
+- *"What time-zone overlap is expected daily, and during which specific hours are synchronous meetings held?"*
+- *"Is the team distributed, or is the engineering team clustered in one office?"* A distributed team that already spans four time zones is built for async work; a colocated team hiring its "first remote hire" rarely is.
+
+## Automate the watch, don't grind the refresh button
+
+Once you know your filters, the efficient move is to let new postings come to you. On taproot you can save a search with email alerts so you only hear about new matching roles when they are posted, and use the [application tracking board](/features/tracking) to record which companies confirmed your time zone and which ones rejected it. That turns your next search from guesswork into a filter you already verified.

@@ -70,16 +70,39 @@ export function extensionApplicationJsonLd(origin: string, installUrls: string[]
   };
 }
 
+/** schema.org Blog for the guide index, listing each post as a `BlogPosting`. */
+export function blogJsonLd(posts: PostMeta[], origin: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `${SITE} blog`,
+    url: `${origin}/blog`,
+    publisher: { '@type': 'Organization', name: SITE, url: `${origin}/` },
+    blogPost: posts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.summary,
+      datePublished: post.date,
+      url: `${origin}/blog/${post.slug}`,
+    })),
+  };
+}
+
 /** schema.org Article for a blog post page. Built from the validated `PostMeta`,
  *  so every field is present; `keywords` is emitted only when the post has tags. */
 export function articleJsonLd(post: PostMeta, origin: string): Record<string, unknown> {
+  const url = `${origin}/blog/${post.slug}`;
   const ld: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.title,
     description: post.summary,
     datePublished: post.date,
-    url: `${origin}/blog/${post.slug}`,
+    dateModified: post.date,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    image: `${url}/og.png`,
+    inLanguage: 'en',
     publisher: { '@type': 'Organization', name: SITE, url: `${origin}/` },
   };
   if (post.tags.length > 0) ld.keywords = post.tags.join(', ');
