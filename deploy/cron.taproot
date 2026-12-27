@@ -57,5 +57,6 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # ATS application-form capture for extension autofill (small bounded hourly batches).
 43 * * * * ubuntu cd /srv/taproot && flock -xn /tmp/taproot-worker-capture-apply-form.lock docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml exec -T -e APPLY_FORM_MAX_PER_RUN=300 -e APPLY_FORM_CONCURRENCY=2 app /app/capture-apply-form >> /srv/taproot/logs/apply-form.log 2>&1
 
-# LLM enrichment of recent postings (budget-bounded).
-35   * * * * ubuntu /srv/taproot/worker.sh /app/enrich
+# LLM enrichment: cap API spend to recent-window jobs, 45s per pass, 4 passes/day
+# (01:10, 07:10, 13:10, 19:10 UTC). Shares the worker.sh flock and writes a rotated log.
+10   1,7,13,19 * * * ubuntu cd /srv/taproot && flock -xn /tmp/taproot-worker-enrich.lock docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml exec -T -e ENRICH_MAX_RUN_SECONDS=45 -e ENRICH_MAX_AGE_DAYS=7 app /app/enrich >> /srv/taproot/logs/enrich.log 2>&1
