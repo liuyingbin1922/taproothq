@@ -124,7 +124,7 @@
           <h2 class="mt-3 text-2xl font-semibold tracking-tight">Two minutes in Chrome Developer Mode</h2>
         </div>
         <Button href={EXTENSION_CHROME_ZIP_URL} target="_blank" variant="outline" size="sm">
-          Download taproot-extension-0.2.0-chrome.zip
+          Download taproot-extension-0.2.1-chrome.zip
         </Button>
       </div>
       <ol class="mt-6 grid gap-5 sm:grid-cols-2">

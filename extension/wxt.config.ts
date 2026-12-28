@@ -45,6 +45,14 @@ export default defineConfig({
           }
         : {}),
       name: 'taproot',
+      // Pin the public key so every self-hosted unpacked install gets the same Chrome
+      // extension ID (allowlisted on the backend for extension sign-in). Chrome Web
+      // Store listings assign their own key on upload and ignore this field.
+      ...(browser !== 'firefox'
+        ? {
+            key: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtpkUuiUfYNM3NjIdbGGeX2J+nHvs/rCNXNOaY6Rg7xzNPIOFX7ohJaQzIRr3TMUhbLbPk1Zu+xjgMpcEnUofWQwDAkXj3SR+9fGE3ZB54ZFMeOaRFdM+SvkiW4xATpEy28ZdL0CsuHT+VDxyJqLAdepgX90w4aLdm3rhxPmPRCJuNtlGZsSwSq/tj4/m4wFvjbFY41T4/n/bLBp8D7FlBOEQgUSFZPIkLkvA8bNTx/AtbQnF8h/zodi8K4zJpeTqzh3Ioql1EnP7MxqQmOVXF+nfmG8HSgkcE20Xxn2NE9AMuBQzV90LlRGZHxB59DohMYpVKGjHAwLVQbmaqqMFvQIDAQAB',
+          }
+        : {}),
       description: 'Your job-application agent, on any page.',
       // `debugger`/`downloads` back the "Attach tailored CV" action only: attaching the
       // debugger is what lets DOM.setFileInputFiles place a file into an
