@@ -17,7 +17,7 @@ import { PlanRefused } from './planRefused';
 
 describe('taprootSlugFromUrl', () => {
   it('extracts the slug from a taproot job URL', () => {
-    expect(taprootSlugFromUrl('https://taproot.jobs/jobs/backend-engineer-stripe-abc')).toBe(
+    expect(taprootSlugFromUrl('https://taproothq.work/jobs/backend-engineer-stripe-abc')).toBe(
       'backend-engineer-stripe-abc',
     );
   });
@@ -27,11 +27,11 @@ describe('taprootSlugFromUrl', () => {
   });
 
   it('ignores sub-paths under a job', () => {
-    expect(taprootSlugFromUrl('https://taproot.jobs/jobs/abc/similar')).toBeNull();
+    expect(taprootSlugFromUrl('https://taproothq.work/jobs/abc/similar')).toBeNull();
   });
 
   it('ignores non-job taproot pages', () => {
-    expect(taprootSlugFromUrl('https://taproot.jobs/companies')).toBeNull();
+    expect(taprootSlugFromUrl('https://taproothq.work/companies')).toBeNull();
   });
 
   it('ignores foreign hosts even with a /jobs/ path', () => {
@@ -225,15 +225,17 @@ describe('match analysis allowance', () => {
 
 describe('isTaprootOrigin', () => {
   it('classifies a bare origin and a full page URL on it alike', () => {
-    expect(isTaprootOrigin('https://taproot.jobs')).toBe(true);
-    expect(isTaprootOrigin('https://taproot.jobs/my/profile')).toBe(true);
+    expect(isTaprootOrigin('https://taproothq.work')).toBe(true);
+    expect(isTaprootOrigin('https://taproothq.work/my/profile')).toBe(true);
     expect(isTaprootOrigin('http://localhost:5173')).toBe(true);
     expect(isTaprootOrigin('http://localhost:5173/my/profile')).toBe(true);
   });
 
   it('leaves other sites and look-alike hosts out', () => {
     expect(isTaprootOrigin('https://www.linkedin.com/jobs/view/1')).toBe(false);
-    expect(isTaprootOrigin('https://taproot.jobs.evil.com/')).toBe(false);
+    expect(isTaprootOrigin('https://taproothq.work.evil.com/')).toBe(false);
+    expect(isTaprootOrigin('https://taproot.jobs')).toBe(false);
+    expect(isTaprootOrigin('https://freehire.me/jobs/x')).toBe(false);
     expect(isTaprootOrigin('not a url')).toBe(false);
   });
 });

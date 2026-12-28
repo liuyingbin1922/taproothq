@@ -1,12 +1,8 @@
 import { HIRE_ORIGIN } from './auth';
 import { planRefusedFrom } from './planRefused';
 
-/** Hosts whose /jobs/<slug> pages we recognise as taproot job postings.
- *
- * taproot.dev stays on purpose: it is the pre-migration domain, and a user can
- * still land on one of its job pages from an old link or bookmark. This list
- * recognises what a tab might show, so it must outlive the canonical domain. */
-const JOB_HOSTS = new Set(['taproot.jobs', 'www.taproot.jobs', 'taproot.dev', 'localhost']);
+/** Hosts whose /jobs/<slug> pages we recognise as taproot job postings. */
+const JOB_HOSTS = new Set(['taproothq.work', 'www.taproothq.work', 'localhost']);
 
 /** Whether a page's origin is taproot's own (the sites and the app's configured origin): its
  *  settings and profile forms are not an application to read, fill or ask "did you submit" about. */
@@ -14,8 +10,7 @@ export function isTaprootOrigin(origin: string): boolean {
   try {
     const url = new URL(origin);
     return (
-      ['taproot.jobs', 'www.taproot.jobs', 'taproot.dev'].includes(url.hostname) ||
-      url.origin === new URL(HIRE_ORIGIN).origin
+      ['taproothq.work', 'www.taproothq.work'].includes(url.hostname) || url.origin === new URL(HIRE_ORIGIN).origin
     );
   } catch {
     return false;
@@ -38,14 +33,10 @@ export function taprootSlugFromUrl(rawUrl: string): string | null {
   return m ? (m[1] ?? null) : null;
 }
 
-/** taproot's company-logo proxy URL for a company name (404s → placeholder).
- *
- * logo.taproot.jobs, matching the web app's COMPANY_LOGO_BASE. Both hosts serve,
- * so this was not broken — only divergent, and divergence is what leaves one of
- * two call sites behind on the next change. */
+/** taproot's same-origin logo proxy URL for a company name (404s → placeholder). */
 export function companyLogoUrl(company: string): string | null {
   const c = company.trim();
-  return c ? `https://logo.taproot.jobs/${encodeURIComponent(c)}` : null;
+  return c ? `${new URL(HIRE_ORIGIN).origin}/api/v1/logo/${encodeURIComponent(c)}` : null;
 }
 
 /** The slice of a taproot job the card renders. Facet fields mirror

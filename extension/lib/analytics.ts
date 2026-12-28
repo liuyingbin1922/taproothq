@@ -10,7 +10,7 @@ import { browser } from 'wxt/browser';
 //
 // What is sent is deliberately thin — an event name and a few enum-like params. Never a
 // page URL, page text, a message, or anything from the user's profile: those are what the
-// privacy policy promises stay between the panel and taproot.jobs.
+// privacy policy promises stay between the panel and taproot.
 //
 // Both values are read at build time and absent from a plain `wxt dev`, which leaves
 // tracking inert so local work never lands in the production stream. The API secret is

@@ -185,14 +185,14 @@ jobs:
       # Google's manual review — <all_urls> guarantees that regardless of who
       # uploads the build.
       - name: Publish to Chrome Web Store
-        if: github.event_name == 'push' && steps.gh_release.outputs.created == 'true' && env.CHROME_WEBSTORE_CLIENT_ID != ''
+        if: github.event_name == 'push' && steps.gh_release.outputs.created == 'true' && env.CHROME_WEBSTORE_CLIENT_ID != '' && vars.CHROME_WEBSTORE_EXTENSION_ID != ''
         env:
           CHROME_WEBSTORE_CLIENT_ID: ${{ secrets.CHROME_WEBSTORE_CLIENT_ID }}
           CHROME_WEBSTORE_CLIENT_SECRET: ${{ secrets.CHROME_WEBSTORE_CLIENT_SECRET }}
           CHROME_WEBSTORE_REFRESH_TOKEN: ${{ secrets.CHROME_WEBSTORE_REFRESH_TOKEN }}
           # The published item's id (chrome.google.com/webstore/devconsole/.../<id>/edit),
           # not the pinned dev key's id in wxt.config.ts — those are different ids by design.
-          CHROME_WEBSTORE_EXTENSION_ID: ijfaechijopdlikalojadpojmpilplnj
+          CHROME_WEBSTORE_EXTENSION_ID: ${{ vars.CHROME_WEBSTORE_EXTENSION_ID }}
         run: |
           zip_path=$(find .output -maxdepth 1 -name '*-chrome.zip')
           npx --yes chrome-webstore-upload-cli@3.5.0 upload \

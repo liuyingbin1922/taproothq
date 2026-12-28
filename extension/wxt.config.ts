@@ -10,7 +10,7 @@ const RELEASE = process.env.WXT_RELEASE === '1';
  * `https://<sha1(id)>.extensions.allizom.org/`, so it must
  * never change — hire allowlists that hash.
  */
-const GECKO_ID = 'extension@taproot.jobs';
+const GECKO_ID = 'extension@taproothq.work';
 
 export default defineConfig({
   modules: ['@wxt-dev/module-svelte'],
