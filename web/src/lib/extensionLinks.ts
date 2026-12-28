@@ -3,22 +3,17 @@
 // (routes/features/extension), so `installUrl` can never point somewhere the page
 // does not offer. Same reason cliLinks.ts exists.
 //
-// The store's own share links carry `?hl=` and `?utm_source=ext_sidebar`; both are
-// dropped here — a locale pin would override the visitor's, and the tracking
-// parameter describes a click that did not happen from the sidebar.
-// Empty until this deployment publishes its own extension listing.
+// Chrome Web Store and Firefox Add-ons URLs stay empty until this deployment
+// publishes its own listings; until then we ship the CI-built release ZIP from
+// our own GitHub Releases and document Load unpacked on the landing page.
 export const EXTENSION_STORE_URL = '';
-
-/** The same extension on addons.mozilla.org — built from the same source as a
- *  Firefox MV2 add-on whose side panel is Firefox's sidebar (extension/AGENTS.md). */
-// Empty until this deployment publishes its own Firefox add-on.
 export const EXTENSION_FIREFOX_URL = '';
 
-/** What the panel does, in three lines — the claims the extension's own landing leads
- *  with, and the ones the homepage card repeats to earn the click that lands there.
- *
- *  Shared for the same reason the store URL is: a visitor who clicks through holds a
- *  promise, and the page they arrive on has to be the one that made it. */
+export const EXTENSION_RELEASES_URL = 'https://github.com/liuyingbin1922/taproothq/releases';
+export const EXTENSION_CHROME_ZIP_URL =
+  'https://github.com/liuyingbin1922/taproothq/releases/download/extension-v0.2.0/taproot-extension-0.2.0-chrome.zip';
+
+/** What the panel does, in three lines — shared by the landing and homepage card. */
 export const EXTENSION_CLAIMS = [
   'Reads the page itself',
   'Scores it against your CV',

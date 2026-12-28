@@ -3,7 +3,7 @@
   import Seo from '#lib/components/Seo.svelte';
   import ExtensionLandingView from '#lib/components/ExtensionLandingView.svelte';
   import { EXTENSION_FAQ } from '#lib/extensionFaq.js';
-  import { EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
+  import { EXTENSION_CHROME_ZIP_URL, EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
   import { breadcrumbJsonLd, faqPageJsonLd, jsonLdScript } from '#lib/seo.js';
   import { extensionApplicationJsonLd } from '#lib/seoAppJsonLd.js';
 
@@ -14,7 +14,10 @@
   // cannot disagree with what the page shows.
   const jsonLd = $derived(
     jsonLdScript([
-      extensionApplicationJsonLd(origin, [EXTENSION_STORE_URL, EXTENSION_FIREFOX_URL]),
+      extensionApplicationJsonLd(
+        origin,
+        [EXTENSION_STORE_URL, EXTENSION_CHROME_ZIP_URL, EXTENSION_FIREFOX_URL].filter(Boolean),
+      ),
       faqPageJsonLd(EXTENSION_FAQ),
       breadcrumbJsonLd([
         { name: 'taproot', url: `${origin}/` },

@@ -3,7 +3,13 @@
   import { resolve } from '$app/paths';
   import { Button, NumberedGrid, ProviderIcon, SectionLabel } from '#lib/ui/index.js';
   import { EXTENSION_FAQ } from '#lib/extensionFaq.js';
-  import { EXTENSION_CLAIMS, EXTENSION_FIREFOX_URL, EXTENSION_STORE_URL } from '#lib/extensionLinks.js';
+  import {
+    EXTENSION_CHROME_ZIP_URL,
+    EXTENSION_CLAIMS,
+    EXTENSION_FIREFOX_URL,
+    EXTENSION_RELEASES_URL,
+    EXTENSION_STORE_URL,
+  } from '#lib/extensionLinks.js';
 
   // The three claims the panel makes, in the order it makes them on a posting:
   // it reads, it scores, it fills.
@@ -61,7 +67,7 @@
     {
       n: '01',
       title: 'Add it to your browser',
-      body: 'One click from the Chrome Web Store or Firefox Add-ons. The panel lives behind the toolbar icon and opens beside whatever tab you are on.',
+      body: 'Download the release ZIP, unzip it, then load it in Chrome from chrome://extensions with Developer mode on. Full steps below — it takes about two minutes.',
     },
     {
       n: '02',
@@ -97,25 +103,84 @@
         {/each}
       </div>
       <div class="mt-9 flex flex-wrap items-center gap-3">
-        {#if EXTENSION_STORE_URL}
-          <Button href={EXTENSION_STORE_URL} target="_blank" variant="primary" size="lg">
-            <ProviderIcon provider="chrome" class="size-4" />
-            Add to Chrome
-          </Button>
-        {/if}
-        {#if EXTENSION_FIREFOX_URL}
-          <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
-            <ProviderIcon provider="firefox" class="size-4" />
-            Add to Firefox
-          </Button>
-        {/if}
+        {@render chromeCta('primary')}
         <Button href={resolve('/jobs')} variant="outline" size="lg">Browse jobs</Button>
       </div>
-      <p class="mt-4 text-sm text-muted-foreground">Free. Chrome, Chromium browsers with a side panel, and Firefox.</p>
+      <p class="mt-4 text-sm text-muted-foreground">
+        Free. Chrome and Chromium browsers with a side panel. Chrome Web Store listing in preparation — direct ZIP from
+        our public CI builds below.
+      </p>
     </div>
 
     <ExtensionPanelPreview />
   </section>
+
+  <!-- Direct-install steps for the self-hosted release ZIP. -->
+  <section id="install" class="border-t border-border py-12">
+    <div class="rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <SectionLabel text="Install from release ZIP" />
+          <h2 class="mt-3 text-2xl font-semibold tracking-tight">Two minutes in Chrome Developer Mode</h2>
+        </div>
+        <Button href={EXTENSION_CHROME_ZIP_URL} target="_blank" variant="outline" size="sm">
+          Download taproot-extension-0.2.0-chrome.zip
+        </Button>
+      </div>
+      <ol class="mt-6 grid gap-5 sm:grid-cols-2">
+        <li class="text-sm leading-relaxed text-muted-foreground">
+          <strong class="block font-semibold text-foreground">1. Download and unzip</strong>
+          Extract the ZIP to its own folder, and keep that folder (Chrome loads the extension from it).
+        </li>
+        <li class="text-sm leading-relaxed text-muted-foreground">
+          <strong class="block font-semibold text-foreground">2. Open chrome://extensions</strong>
+          Paste <code>chrome://extensions</code> into a new tab and switch on <strong>Developer mode</strong> in the top-right
+          corner.
+        </li>
+        <li class="text-sm leading-relaxed text-muted-foreground">
+          <strong class="block font-semibold text-foreground">3. Click Load unpacked</strong>
+          Choose the folder you unzipped. Taproot appears in your toolbar extensions list.
+        </li>
+        <li class="text-sm leading-relaxed text-muted-foreground">
+          <strong class="block font-semibold text-foreground">4. Open the side panel and sign in</strong>
+          Click the taproot icon, then <strong>Sign in</strong> to connect to your taproot account on taproothq.work.
+        </li>
+      </ol>
+      <p class="mt-6 text-xs leading-relaxed text-muted-foreground">
+        Because this build is loaded unpacked rather than from Chrome Web Store, Chrome may show a developer-mode notice
+        on startup. Every build is produced automatically by GitHub Actions from our public source code, and you can
+        inspect the workflow runs or browse other builds on
+        <Button
+          href={EXTENSION_RELEASES_URL}
+          target="_blank"
+          variant="ghost"
+          size="sm"
+          class="inline h-auto px-1 py-0 text-xs font-medium text-primary hover:underline">GitHub Releases</Button
+        >.
+      </p>
+    </div>
+  </section>
+
+  {#snippet chromeCta(variant: 'primary' | 'outline')}
+    {#if EXTENSION_STORE_URL}
+      <Button href={EXTENSION_STORE_URL} target="_blank" {variant} size="lg">
+        <ProviderIcon provider="chrome" class="size-4" />
+        Add to Chrome
+      </Button>
+    {:else}
+      <Button href={EXTENSION_CHROME_ZIP_URL} target="_blank" {variant} size="lg">
+        <ProviderIcon provider="chrome" class="size-4" />
+        Download for Chrome (.zip)
+      </Button>
+      <Button href="#install" variant="outline" size="lg">How to install</Button>
+    {/if}
+    {#if EXTENSION_FIREFOX_URL}
+      <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
+        <ProviderIcon provider="firefox" class="size-4" />
+        Add to Firefox
+      </Button>
+    {/if}
+  {/snippet}
 
   <!-- The match card. -->
   <section class="border-t border-border py-16 sm:py-20">
@@ -136,18 +201,7 @@
           than offered and then failing.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          {#if EXTENSION_STORE_URL}
-            <Button href={EXTENSION_STORE_URL} target="_blank" variant="primary" size="lg">
-              <ProviderIcon provider="chrome" class="size-4" />
-              Add to Chrome
-            </Button>
-          {/if}
-          {#if EXTENSION_FIREFOX_URL}
-            <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
-              <ProviderIcon provider="firefox" class="size-4" />
-              Add to Firefox
-            </Button>
-          {/if}
+          {@render chromeCta('primary')}
           <Button href={resolve('/features/tailor')} variant="ghost" size="lg">Then tailor the CV</Button>
         </div>
       </div>
@@ -375,18 +429,7 @@
         Free, and it works on whatever page you are already on — including the ones taproot does not track.
       </p>
       <div class="flex flex-wrap gap-3">
-        {#if EXTENSION_STORE_URL}
-          <Button href={EXTENSION_STORE_URL} target="_blank" variant="primary" size="lg">
-            <ProviderIcon provider="chrome" class="size-4" />
-            Add to Chrome
-          </Button>
-        {/if}
-        {#if EXTENSION_FIREFOX_URL}
-          <Button href={EXTENSION_FIREFOX_URL} target="_blank" variant="outline" size="lg">
-            <ProviderIcon provider="firefox" class="size-4" />
-            Add to Firefox
-          </Button>
-        {/if}
+        {@render chromeCta('primary')}
         <Button href={resolve('/jobs')} variant="outline" size="lg">Browse jobs</Button>
       </div>
     </div>
