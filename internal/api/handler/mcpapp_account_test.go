@@ -283,7 +283,7 @@ func TestMCPKeyTools_ServeAlertsButNotAutoApply(t *testing.T) {
 }
 
 // Every buddy route is cookie-only, so a leaked API key cannot book or read a member's mocks;
-// the account server keeps that line and serves the buddy tools to OAuth grants only.
+// neither the key nor the hosted account connector serves the marketplace buddy tools.
 func TestMCPKeyTools_ServeNoBuddyTool(t *testing.T) {
 	served := map[string]bool{}
 	for _, tool := range mcpKeyTools(&assistantHandlers{}, testMCPOrigin) {
@@ -301,8 +301,8 @@ func TestMCPKeyTools_ServeNoBuddyTool(t *testing.T) {
 		if served[tool.Name] {
 			t.Errorf("%s: a buddy tool served to an API key", tool.Name)
 		}
-		if !granted[tool.Name] {
-			t.Errorf("%s: a buddy tool missing from the OAuth grant's set", tool.Name)
+		if granted[tool.Name] {
+			t.Errorf("%s: a buddy tool served on the MCP account connector", tool.Name)
 		}
 	}
 }

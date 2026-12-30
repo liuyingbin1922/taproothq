@@ -30,12 +30,14 @@ func mcpAccountTools(assistants *assistantHandlers, origin string) []assistant.T
 	// Auto-apply tools are deliberately not served on the hosted MCP connector: agent-initiated
 	// application submission is gated behind a per-account switch and is not offered here.
 	all := slices.Clone(mcpKeyTools(assistants, origin))
+	// Mock-interview buddy marketplace tools are also left off the connector: booking and
+	// scheduling depend on marketplace supply that is not present on a reviewer's test account.
+	all = slices.DeleteFunc(all, func(t assistant.Tool) bool { return strings.HasPrefix(t.Name, "buddy_") })
 	// Dictionary suggestions are cookie-only over REST; keep the corresponding
 	// account tool with OAuth grants rather than widening full-scope API keys.
 	all = append(all, assistants.dictionaryMCPTools()...)
 	// Storing a CV and reading its status are cookie-only over REST (PUT/GET /me/resume).
 	all = append(all, assistants.cvSetupMCPTools(origin)...)
-	all = append(all, assistants.buddies.mcpTools()...)
 	return append(all, assistants.problemMCPTools()...)
 }
 
