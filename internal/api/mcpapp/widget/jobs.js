@@ -437,7 +437,7 @@
     img.alt = "";
     img.referrerPolicy = "no-referrer";
     img.addEventListener("error", function () { img.replaceWith(monogram); });
-    img.src = "https://logo.taproot.jobs/" + encodeURIComponent(company);
+    img.src = "https://taproothq.work/api/v1/logo/" + encodeURIComponent(company);
     return img;
   }
 

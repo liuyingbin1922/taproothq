@@ -52,7 +52,7 @@ func assertWidgetCSP(t *testing.T, where string, meta mcp.Meta) {
 	if csp == nil {
 		t.Fatalf("%s: no _meta.ui.csp", where)
 	}
-	if got := csp["resourceDomains"]; !slices.Equal(toStrings(got), []string{"https://logo.taproot.jobs"}) {
+	if got := csp["resourceDomains"]; !slices.Equal(toStrings(got), []string{"https://taproothq.work"}) {
 		t.Errorf("%s: resourceDomains = %v, want only the logo proxy", where, got)
 	}
 	for _, key := range []string{"connectDomains", "frameDomains"} {

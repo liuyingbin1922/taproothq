@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"slices"
 	"strings"
 	"testing"
 
@@ -308,9 +307,8 @@ func TestMCPKeyTools_ServeNoBuddyTool(t *testing.T) {
 	}
 }
 
-// The experience-bank and tailored-CV tools stay out of tools/list and are found by find_tools,
-// for a grant and a full-scope key alike.
-func TestMCPCVTools_AreUnlistedAndFound(t *testing.T) {
+// The experience-bank and tailored-CV tools are listed directly by name on both grant and key.
+func TestMCPCVTools_AreListedDirectly(t *testing.T) {
 	want := []string{"experience_list", "experience_add_employment", "experience_add_achievement",
 		"experience_update_employment", "experience_update_achievement", "experience_remove_achievement",
 		"experience_remove_employment", "cv_list", "cv_get", "cv_context", "cv_tailor", "cv_edit", "cv_render"}
@@ -323,19 +321,18 @@ func TestMCPCVTools_AreUnlistedAndFound(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		served := map[string]bool{}
 		for _, tool := range listed.Tools {
-			if slices.Contains(want, tool.Name) {
-				t.Errorf("%s: %s is in tools/list", name, tool.Name)
+			served[tool.Name] = true
+		}
+		for _, tool := range want {
+			if !served[tool] {
+				t.Errorf("%s: %s missing from tools/list", name, tool)
 			}
 		}
-		res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "find_tools", Arguments: map[string]any{"query": "experience bank tailored cv"}})
-		if err != nil || res.IsError {
-			t.Fatalf("%s: find_tools: %v %v", name, err, res)
-		}
-		text := res.Content[0].(*mcp.TextContent).Text
-		for _, tool := range want {
-			if !strings.Contains(text, `"name":"`+tool+`"`) {
-				t.Errorf("%s: find_tools does not return %s", name, tool)
+		for _, meta := range []string{"call_tool", "find_tools"} {
+			if served[meta] {
+				t.Errorf("%s: meta-dispatcher %s should not be in tools/list", name, meta)
 			}
 		}
 	}

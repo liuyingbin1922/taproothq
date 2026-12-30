@@ -49,9 +49,9 @@ Read [Prompts](AGENT-REFERENCE.md#prompts) before work involving this topic.
 
 Read [The widget](AGENT-REFERENCE-WIDGET.md#the-widget) before work involving this topic.
 
-## Unlisted tools: `find_tools` and `call_tool`
+## Direct tool listing
 
-Read [Unlisted tools: `find_tools` and `call_tool`](AGENT-REFERENCE-TOOL-SEARCH.md#unlisted-tools-find_tools-and-call_tool) before work involving this topic.
+Read [Direct tool listing](AGENT-REFERENCE-TOOL-SEARCH.md#direct-tool-listing) before work involving this topic.
 
 ## Descriptions say what a tool returns, never which tool to call
 

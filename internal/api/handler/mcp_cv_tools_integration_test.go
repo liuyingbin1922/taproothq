@@ -23,7 +23,7 @@ func TestMCPCVTools_ActAsAKeyedCallerBehindThePaidGate(t *testing.T) {
 	bank := experience.NewStore(experience.NewQueriesRepository(h.queries))
 	mcpc := newMCPToolCaller(t, &assistantHandlers{cv: h, experienceH: newExperienceHandlers(bank)}, user)
 	callTool := func(name string, args map[string]any) (string, bool) {
-		return mcpc.call("call_tool", map[string]any{"name": name, "arguments": args})
+		return mcpc.call(name, args)
 	}
 	countCVs := func() int {
 		var n int
@@ -67,15 +67,15 @@ func TestMCPCVTools_ActAsAKeyedCallerBehindThePaidGate(t *testing.T) {
 		t.Fatalf("uncited cv_edit = %q, want it refused", text)
 	}
 
-	place := mcpc.ok("call_tool", map[string]any{"name": "experience_add_employment", "arguments": map[string]any{"company": "Acme", "role": "Engineer"}})
+	place := mcpc.ok("experience_add_employment", map[string]any{"company": "Acme", "role": "Engineer"})
 	placeID := place["id"].(string)
-	atom := mcpc.ok("call_tool", map[string]any{"name": "experience_add_achievement", "arguments": map[string]any{
-		"claim": "Cut deploy time from 20 minutes to 2", "employment_id": placeID}})
+	atom := mcpc.ok("experience_add_achievement", map[string]any{
+		"claim": "Cut deploy time from 20 minutes to 2", "employment_id": placeID})
 	if atom["provenance"] != string(experience.ProvenanceManual) {
 		t.Fatalf("added achievement = %v, want provenance manual", atom)
 	}
 	// A partial correction keeps what it did not name.
-	updated := mcpc.ok("call_tool", map[string]any{"name": "experience_update_employment", "arguments": map[string]any{"id": placeID, "role": "Senior Engineer"}})
+	updated := mcpc.ok("experience_update_employment", map[string]any{"id": placeID, "role": "Senior Engineer"})
 	if updated["company"] != "Acme" || updated["role"] != "Senior Engineer" {
 		t.Fatalf("updated place = %v, want company kept and role changed", updated)
 	}
@@ -86,16 +86,16 @@ func TestMCPCVTools_ActAsAKeyedCallerBehindThePaidGate(t *testing.T) {
 		t.Fatalf("experience_list = %q (failed %v)", text, failed)
 	}
 	// A correction changes what it names and keeps provenance and the rest.
-	fixed := mcpc.ok("call_tool", map[string]any{"name": "experience_update_achievement", "arguments": map[string]any{
-		"id": atom["id"], "metrics": []string{"20m -> 2m"}}})
+	fixed := mcpc.ok("experience_update_achievement", map[string]any{
+		"id": atom["id"], "metrics": []string{"20m -> 2m"}})
 	if fixed["claim"] != atom["claim"] || fixed["provenance"] != atom["provenance"] {
 		t.Fatalf("corrected achievement = %v, want claim and provenance kept", fixed)
 	}
 	if text, failed := callTool("experience_update_achievement", map[string]any{"id": "not-an-id", "claim": "x"}); !failed {
 		t.Fatalf("update of a malformed id = %q, want refused", text)
 	}
-	mcpc.ok("call_tool", map[string]any{"name": "experience_remove_achievement", "arguments": map[string]any{"id": atom["id"]}})
-	mcpc.ok("call_tool", map[string]any{"name": "experience_remove_employment", "arguments": map[string]any{"id": placeID}})
+	mcpc.ok("experience_remove_achievement", map[string]any{"id": atom["id"]})
+	mcpc.ok("experience_remove_employment", map[string]any{"id": placeID})
 	if text, failed := callTool("experience_update_employment", map[string]any{"id": placeID, "role": "x"}); !failed || !strings.Contains(text, "no such place") {
 		t.Fatalf("update of a removed place = %q (failed %v)", text, failed)
 	}

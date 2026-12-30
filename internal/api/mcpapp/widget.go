@@ -49,7 +49,7 @@ func widgetURI(page []byte) string {
 // Declared on both the listing and the read: hosts differ in which one they consult.
 func widgetMeta() mcp.Meta {
 	return mcp.Meta{"ui": map[string]any{
-		"csp":           map[string]any{"resourceDomains": []string{"https://logo.taproot.jobs"}},
+		"csp":           map[string]any{"resourceDomains": []string{"https://taproothq.work"}},
 		"prefersBorder": true,
 	}}
 }
