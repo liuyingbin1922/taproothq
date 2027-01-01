@@ -165,9 +165,13 @@
           — only if you choose to sign in with them, to verify your identity and email.
         </li>
         <li>
-          <span class="font-medium text-foreground">ChatGPT Actions</span> — if you connect taproot to a custom GPT, ChatGPT
-          sends your search and tracking requests (authenticated with your API key) to our API. Your use of ChatGPT is also
-          governed by OpenAI's own privacy policy.
+          <span class="font-medium text-foreground">AI assistants over MCP (ChatGPT plugin and connectors)</span>
+          — if you connect taproot to ChatGPT or another MCP client through OAuth, that client can call the tools you authorize
+          on your behalf: searching public job postings and companies (queries and filters you type into the chat), reading
+          public job details, reading and updating your saved jobs and application-tracking stages, and — only when you ask
+          for a match analysis, tailoring or application answer — reading your CV and profile text or running the corresponding
+          AI feature. Your use of ChatGPT is also governed by OpenAI's own privacy policy. You can revoke access at any time
+          from the client's connected-plugin settings or from taproot's account settings.
         </li>
       </ul>
     </section>

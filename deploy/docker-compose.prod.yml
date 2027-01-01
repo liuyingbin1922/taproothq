@@ -194,6 +194,8 @@ services:
     mem_limit: 600m
     environment:
       NODE_OPTIONS: "${WEB_NODE_OPTIONS:---max-old-space-size=384}"
+      # OpenAI plugin domain verification token; /.well-known/openai-apps-challenge 404s until set.
+      OPENAI_APPS_CHALLENGE: "${OPENAI_APPS_CHALLENGE:-}"
     logging:
       driver: json-file
       options:

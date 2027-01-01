@@ -23,4 +23,5 @@ export const variables = defineEnvVars({
   PUBLIC_MATCHES: { public: true, schema: optional },
   API_INTERNAL_URL: { schema: optional },
   SSR_API_TIMEOUT_MS: { schema: optional },
+  OPENAI_APPS_CHALLENGE: { schema: optional },
 });
