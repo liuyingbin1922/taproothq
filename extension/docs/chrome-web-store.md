@@ -21,7 +21,8 @@ when one changes, change the other.
 6. **After the item exists**, take its extension ID from the dashboard and add
    `<id>` to `EXTENSION_REDIRECT_ALLOWLIST` in `/srv/taproot/.env` on the production
    host (alongside the pinned dev ID `cbgopokinepahmdbapmkpjnfpbkojmjn`), then
-   restart `app`. Until that lands, sign-in fails for everyone who installs from
+   restart `app`.
+   Current store item: `mjemjpgaaglikjmaojpphjhkoigiggcm` (publisher `5e9eda39-0a7b-4c32-86e5-e1be0f2ef091`); both it and dev ID `cbgopokinepahmdbapmkpjnfpbkojmjn` are in production `EXTENSION_REDIRECT_ALLOWLIST`. Until that lands, sign-in fails for everyone who installs from
    the store — the published build has no `key`, so its ID differs from the pinned dev one.
 
 Still manual, not in the repo: the privacy-policy page (`https://taproothq.work/privacy`) and
