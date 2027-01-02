@@ -239,6 +239,10 @@ export type RuntimeMessage =
   // Driving a custom-widget combobox: one step, offered to every frame, since
   // only the frame holding the widget can answer for it.
   | { kind: 'COMBOBOX_STEP'; step: ComboboxStep }
+  // Internal preview walk only: drive a combobox step inside ONE frame (the frame the row
+  // was read from) rather than broadcasting to every frame. Distinct from COMBOBOX_STEP
+  // because that one belongs to the agent tool wire.
+  | { kind: 'COMBOBOX_STEP_FOR_FRAME'; frame: number; step: ComboboxStep }
   | { kind: 'COMBOBOX_REPLY'; reply: ComboboxReply }
   // Attaches the caller's tailored CV for `jobSlug` to the page's upload field via
   // chrome.debugger — see lib/tools/attachCv.ts. Only background holds the debugger

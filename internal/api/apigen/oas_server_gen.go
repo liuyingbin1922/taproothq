@@ -2497,6 +2497,15 @@ type Handler interface {
 	//
 	// GET /suggest
 	Suggest(ctx context.Context, params SuggestParams) (*SuggestOK, error)
+	// SuggestAutofill implements suggestAutofill operation.
+	//
+	// Proposes form answers from your canonical profile fields and answer bank in one batch, without
+	// touching the page. Suggestions are grounded in profile values (never model-invented) or recalled
+	// from your own saved answers by question topic. Returns which label/frame/form each value belongs to
+	// and its source, so the caller can show an editable preview before filling.
+	//
+	// POST /me/autofill/suggest
+	SuggestAutofill(ctx context.Context, req *AutofillSuggestRequest) (*SuggestAutofillOK, error)
 	// SyncBillingStore implements syncBillingStore operation.
 	//
 	// For a mobile client that has just completed an App Store or Google Play purchase. The purchase

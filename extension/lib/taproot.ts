@@ -280,10 +280,53 @@ export interface AutofillProfile {
   notice_period: string;
   willing_to_relocate: string;
   age_18_or_older: string;
+  privacy_consent?: string;
 }
 
 export function getAutofillProfile(token: string): Promise<AutofillProfile> {
   return getData<AutofillProfile>('/api/v1/me/autofill-profile', token);
+}
+
+/** One row of GET /me/answer-bank. Only `provenance === 'candidate'` entries may be recalled. */
+export interface BankedAnswerItem {
+  id: number;
+  topic: string;
+  question: string;
+  answer: string;
+  provenance: string;
+  updated_at: string;
+}
+
+export function listBankAnswers(token: string): Promise<BankedAnswerItem[]> {
+  return getData<BankedAnswerItem[]>('/api/v1/me/answer-bank', token);
+}
+
+export interface AutofillSuggestFieldInput {
+  label: string;
+  tag?: string;
+  type?: string;
+  value?: string;
+  required?: boolean;
+  combo?: boolean;
+  options?: string[];
+  frame?: number;
+  form?: number;
+}
+
+export interface AutofillSuggestionItem {
+  label: string;
+  value: string;
+  frame: number;
+  form: number;
+  source: 'bank' | 'profile' | string;
+}
+
+/** Preview-only batch mapping from the server: proposes values without touching the page. */
+export function suggestAutofillBatch(
+  token: string,
+  fields: AutofillSuggestFieldInput[],
+): Promise<AutofillSuggestionItem[]> {
+  return postData<AutofillSuggestionItem[]>('/api/v1/me/autofill/suggest', { fields }, token);
 }
 
 /** What the agent did to the form it was pointed at. */

@@ -382,6 +382,7 @@ const (
 	StatsFacetsOperation                        OperationName = "StatsFacets"
 	SubmitMentorProfileOperation                OperationName = "SubmitMentorProfile"
 	SuggestOperation                            OperationName = "Suggest"
+	SuggestAutofillOperation                    OperationName = "SuggestAutofill"
 	SyncBillingStoreOperation                   OperationName = "SyncBillingStore"
 	SyncGmailOperation                          OperationName = "SyncGmail"
 	TailorCVOperation                           OperationName = "TailorCV"

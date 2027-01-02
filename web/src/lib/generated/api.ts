@@ -2639,6 +2639,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/autofill/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose answers for form fields without writing to the page.
+         * @description Proposes form answers from your canonical profile fields and answer bank in one batch,
+         *     without touching the page. Suggestions are grounded in profile values (never model-invented)
+         *     or recalled from your own saved answers by question topic. Returns which label/frame/form each
+         *     value belongs to and its source, so the caller can show an editable preview before filling.
+         */
+        post: operations["suggestAutofill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/availability": {
         parameters: {
             query?: never;
@@ -7365,6 +7388,57 @@ export interface components {
             label: string;
             required: boolean;
             reason: string;
+        };
+        /** @description One field read from the application form in the browser. */
+        AutofillSuggestField: {
+            /** @description Exact question label as shown on the page; the suggestion is addressed back to it. */
+            label: string;
+            /** @description Control tag: input, select, or textarea. */
+            tag?: string;
+            /** @description Input type (text, email, number, checkbox, radio, ...). */
+            type?: string;
+            /** @description Value already on the page, so the caller can avoid overwriting what the person typed. */
+            value?: string;
+            /** @description Whether the form marks the question required. */
+            required?: boolean;
+            /** @description True for a custom-widget combobox whose options are read once opened. */
+            combo?: boolean;
+            /** @description Options already visible on the page (native select or radio/checkbox group). */
+            options?: string[];
+            /**
+             * Format: int32
+             * @description Browser frame index the field was read from.
+             */
+            frame?: number;
+            /**
+             * Format: int32
+             * @description Form index within that frame (-1 when outside any form element).
+             */
+            form?: number;
+        };
+        /** @description The form's fields to propose values for; nothing on the page is written. */
+        AutofillSuggestRequest: {
+            /** @description Fields to map, capped at 120 per call. */
+            fields: components["schemas"]["AutofillSuggestField"][];
+        };
+        /** @description One proposed value, returned for the user to review before filling. */
+        AutofillSuggestion: {
+            /** @description Exact label copied from the requested field. */
+            label: string;
+            /** @description Proposed answer: an option text for native selects/groups, plain text otherwise. */
+            value: string;
+            /**
+             * Format: int32
+             * @description Frame the proposal belongs to.
+             */
+            frame: number;
+            /**
+             * Format: int32
+             * @description Form within that frame the proposal belongs to.
+             */
+            form: number;
+            /** @description Where the value came from: "bank" (recalled by question topic) or "profile" (mapped from profile fields). */
+            source: string;
         };
         AvailabilityBookingBody: {
             /** @description IANA zone the hours are stated in. */
@@ -18658,6 +18732,68 @@ export interface operations {
                      */
                     "application/json": {
                         data: unknown;
+                    };
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    suggestAutofill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "fields": [
+                 *         {
+                 *           "label": "Expected salary",
+                 *           "tag": "input",
+                 *           "type": "text",
+                 *           "required": true,
+                 *           "frame": 0,
+                 *           "form": 0
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["AutofillSuggestRequest"];
+            };
+        };
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "label": "Expected salary",
+                     *           "value": "70000",
+                     *           "frame": 0,
+                     *           "form": 0,
+                     *           "source": "profile"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        data: components["schemas"]["AutofillSuggestion"][];
                     };
                 };
             };

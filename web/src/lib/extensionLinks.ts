@@ -11,7 +11,7 @@ export const EXTENSION_FIREFOX_URL = '';
 
 export const EXTENSION_RELEASES_URL = 'https://github.com/liuyingbin1922/taproothq/releases';
 export const EXTENSION_CHROME_ZIP_URL =
-  'https://github.com/liuyingbin1922/taproothq/releases/download/extension-v0.2.1/taproot-extension-0.2.1-chrome.zip';
+  'https://github.com/liuyingbin1922/taproothq/releases/download/extension-v0.3.0/taproot-extension-0.3.0-chrome.zip';
 
 /** What the panel does, in three lines — shared by the landing and homepage card. */
 export const EXTENSION_CLAIMS = [

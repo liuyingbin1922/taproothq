@@ -13,17 +13,19 @@
   import { track } from '../../lib/analytics';
   import { signIn, signOut, getToken, fetchMe, type HireUser } from '../../lib/auth';
   import { normalizeLabel } from '../../lib/fieldKeys';
-  import type { PlanItem } from '../../lib/applyPlan';
   import type { WalkHooks } from '../../lib/formWalk';
   import { agentAutofill, saveChosenAnswers, type FillPanel } from '../../lib/formFill';
   import { ToolChannel } from '../../lib/tools/client';
   import { activeTabPage } from '../../lib/tools/page';
   import { FormPlan } from './formPlan.svelte';
+  import { AutofillPreview } from './autofillPreview.svelte';
+  import { sendRevealField } from './reveal';
   import { PageMatch } from './pageMatch.svelte';
   import { AppliedTracker, type CurrentTab } from './applied.svelte';
   import { answersToOffer, type AnswerOffer } from '../../lib/answerOffer';
   import ChatPanel from './ChatPanel.svelte';
   import MatchTab from './MatchTab.svelte';
+  import AutofillTab from './AutofillTab.svelte';
   import PanelHeader from './PanelHeader.svelte';
   import { TabStrip, tabStripId } from 'freehire-design-system';
 
@@ -104,7 +106,7 @@
   // because the chat transcript needs the whole panel height to itself to scroll
   // — sharing it with the match card left too little room to reach the composer.
   const PANEL_ID = 'sidepanel-panel';
-  let activeTab = $state<'match' | 'chat'>('match');
+  let activeTab = $state<'match' | 'autofill' | 'chat'>('match');
 
   onMount(() => {
     track('panel_open');
@@ -131,7 +133,10 @@
     // says only that something changed (debounced there); the plan is rebuilt from
     // a fresh read, which is the one account that cannot drift.
     const onPageMessage = (message: RuntimeMessage) => {
-      if (message.kind === 'FORM_CHANGED') void refreshPlan();
+      if (message.kind === 'FORM_CHANGED') {
+        void refreshPlan();
+        void autofillPreview.formChanged();
+      }
     };
     browser.runtime.onMessage.addListener(onPageMessage);
 
@@ -181,6 +186,7 @@
     const key = await currentPageKey();
     if (requestId !== pageRequestId || auth !== authGeneration || !user) return;
     form.resetPage();
+    if (activeTab === 'autofill') void autofillPreview.load();
     if (chatPageKey !== null && key !== chatPageKey) {
       resetChat();
       chatPageKey = key;
@@ -398,6 +404,7 @@
   // The application-form plan (see FormPlan). Every read is followed by
   // applied.note, which tracks the started application across reads.
   const form = new FormPlan(() => applied.note());
+  const autofillPreview = new AutofillPreview(() => void refreshPlan());
 
   let savingAnswers = $state(false);
   let currentTab = $state<CurrentTab>({ id: null, url: '' });
@@ -422,15 +429,14 @@
     await form.refresh();
   }
 
-  /** Sends the user to one question: the page scrolls there and takes the cursor. */
-  async function revealItem(item: PlanItem) {
-    const reply = (await browser.runtime.sendMessage({
-      kind: 'REVEAL_FIELD',
-      request: { label: item.label, frame: item.frame, form: item.form, focus: true },
-    } satisfies RuntimeMessage)) as RuntimeMessage | undefined;
-    if (reply?.kind === 'REVEAL_RESULT' && !reply.found) {
-      notices.push(`"${item.label}" is no longer on this page — the form may have moved on.`);
-    }
+  async function revealByAddress(label: string, frame?: number, formIndex?: number) {
+    await sendRevealField(
+      { label, ...(frame !== undefined ? { frame } : {}), ...(formIndex !== undefined ? { form: formIndex } : {}) },
+      (l) => {
+        notices.push(`"${l}" is no longer on this page — the form may have moved on.`);
+        if (activeTab === 'autofill') void autofillPreview.formChanged();
+      },
+    );
   }
 
   /** Set while a walk runs, so Stop can end it between steps. */
@@ -507,11 +513,13 @@
     class="tab-strip"
     tabs={[
       { id: 'match', label: 'Match' },
+      { id: 'autofill', label: 'Autofill' },
       { id: 'chat', label: 'Chat' },
     ]}
     active={activeTab}
     onSelect={(id) => {
       activeTab = id;
+      if (id === 'autofill') void autofillPreview.load();
       // Coming back to Match is a moment the user expects the panel to be current:
       // the form may have moved on (a step, an expanded Apply) while they were in
       // the chat, and nothing else would have told us.
@@ -538,10 +546,22 @@
         {autofillRefusal}
         hasOverrideFill={overrideFill !== null}
         onNotice={(text) => notices.push(text)}
-        onReveal={revealItem}
+        onReveal={(item) => void revealByAddress(item.label, item.frame, item.form)}
         onSave={saveAnswers}
         onOverrideFill={runOverrideFill}
         onAutofill={autofill}
+        onOpenAutofill={() => {
+          activeTab = 'autofill';
+          void autofillPreview.load();
+        }}
+      />
+    {:else if activeTab === 'autofill'}
+      <AutofillTab
+        {user}
+        {authReady}
+        preview={autofillPreview}
+        onSignIn={handleSignIn}
+        onReveal={(label, frame, formIndex) => void revealByAddress(label, frame, formIndex)}
       />
     {:else}
       <ChatPanel

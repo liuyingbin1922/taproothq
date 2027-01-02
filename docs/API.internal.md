@@ -3851,6 +3851,41 @@ curl -X POST "https://taproot.jobs/api/v1/me/autofill/run"
 }
 ```
 
+### `POST /me/autofill/suggest`
+
+**Auth:** Browser extension only
+
+Propose answers for form fields without writing to the page.
+
+Proposes form answers from your canonical profile fields and answer bank in one batch,
+without touching the page. Suggestions are grounded in profile values (never model-invented)
+or recalled from your own saved answers by question topic. Returns which label/frame/form each
+value belongs to and its source, so the caller can show an editable preview before filling.
+
+**Body**
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `fields` | AutofillSuggestField[] | yes | Fields to map, capped at 120 per call. |
+
+```bash
+curl -X POST "https://taproot.jobs/api/v1/me/autofill/suggest" -H 'Content-Type: application/json' -d '{"fields":[{"label":"Expected salary","tag":"input","type":"text","required":true,"frame":0,"form":0}]}'
+```
+
+```json
+{
+  "data": [
+    {
+      "label": "Expected salary",
+      "value": "70000",
+      "frame": 0,
+      "form": 0,
+      "source": "profile"
+    }
+  ]
+}
+```
+
 ## Billing
 
 ### `GET /billing/attempts`

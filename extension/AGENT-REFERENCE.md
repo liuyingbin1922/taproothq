@@ -109,6 +109,22 @@ content --PAGE_SNAPSHOT--> background --> panel --> relay --> the agent, mid-tur
 
 ## Conventions
 
+- **The Autofill workspace previews, then writes.** The panel has a third `Autofill`
+  tab (`AutofillTab.svelte` over `autofillPreview.svelte.ts`) that works on ANY page
+  with fields — it is never gated on `pageMatch.job` matching a catalogue posting.
+  `lib/fillProposal.ts` builds editable rows (profile values + candidate-authored
+  bank recall) immediately, merges `POST /me/autofill/suggest` batch suggestions for
+  still-unmapped rows without overwriting rows the user edited (`dirty`), and
+  `lib/previewWalk.ts` writes only selected rows (`FILL_BY_LABEL` scoped by frame and
+  form; custom comboboxes driven open → options → select → verify in their own frame
+  via `COMBOBOX_STEP_FOR_FRAME` in `background.ts`). Option picking always resolves
+  through `chooseOption` (`fillProposal.ts`), which refuses ambiguous matches and
+  never substring-guesses `"No"` into `"Norfolk Island"`. Already-answered fields on
+  the page start unchecked so a fill never silently overwrites what the person typed.
+  `/me/autofill/suggest` is preview-only: it touches neither the browser-tool socket
+  nor the DOM, never sends banked free text to the model (bank recall runs by topic
+  with `answertopic.Recallable` after profile-grounded fills), and returns bank recall
+  even when the model call fails.
 - **`protocol.ts` is the in-extension contract** — `RuntimeMessage`
   (panel <-> background <-> content, discriminated by `kind`). Neither the chat's
   wire nor the browser-tool wire is here: they are `lib/assistant/wire.ts` and

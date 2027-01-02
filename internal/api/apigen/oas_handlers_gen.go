@@ -35200,6 +35200,104 @@ func (s *Server) handleSuggestRequest(args [0]string, argsEscaped bool, w http.R
 	}
 }
 
+// handleSuggestAutofillRequest handles suggestAutofill operation.
+//
+// Proposes form answers from your canonical profile fields and answer bank in one batch, without
+// touching the page. Suggestions are grounded in profile values (never model-invented) or recalled
+// from your own saved answers by question topic. Returns which label/frame/form each value belongs to
+// and its source, so the caller can show an editable preview before filling.
+//
+// POST /me/autofill/suggest
+func (s *Server) handleSuggestAutofillRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	ctx := r.Context()
+
+	var (
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SuggestAutofillOperation,
+			ID:   "suggestAutofill",
+		}
+	)
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSuggestAutofillRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SuggestAutofillOK
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SuggestAutofillOperation,
+			OperationSummary: "Propose answers for form fields without writing to the page.",
+			OperationID:      "suggestAutofill",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			Raw:              r,
+		}
+
+		type (
+			Request  = *AutofillSuggestRequest
+			Params   = struct{}
+			Response = *SuggestAutofillOK
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SuggestAutofill(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SuggestAutofill(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSuggestAutofillResponse(response, w); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSyncBillingStoreRequest handles syncBillingStore operation.
 //
 // For a mobile client that has just completed an App Store or Google Play purchase. The purchase

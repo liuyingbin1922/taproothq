@@ -62,6 +62,8 @@ export default defineBackground(() => {
         return revealAcrossFrames(message.request);
       case 'COMBOBOX_STEP':
         return comboboxAcrossFrames(message.step);
+      case 'COMBOBOX_STEP_FOR_FRAME':
+        return comboboxInFrame(message.frame, message.step);
       case 'ATTACH_TAILORED_CV':
         return attachTailoredCV(message.jobSlug);
       default:
@@ -184,6 +186,19 @@ async function comboboxAcrossFrames(step: ComboboxStep): Promise<RuntimeMessage>
     if (reply?.kind === 'COMBOBOX_REPLY') replies.push(reply.reply);
   });
   return { kind: 'COMBOBOX_REPLY', reply: mergeComboboxReplies(replies) };
+}
+
+/** One combobox step asked only of `frame`, for the panel's own preview walk. */
+async function comboboxInFrame(frame: number, step: ComboboxStep): Promise<RuntimeMessage> {
+  let found: ComboboxReply = { status: 'not_found' };
+  await eachFrame(
+    { kind: 'COMBOBOX_STEP', step },
+    (reply) => {
+      if (reply?.kind === 'COMBOBOX_REPLY') found = reply.reply;
+    },
+    frame,
+  );
+  return { kind: 'COMBOBOX_REPLY', reply: found };
 }
 
 /**

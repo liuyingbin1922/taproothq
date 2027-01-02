@@ -48,6 +48,9 @@ func (h *autofillHandlers) register(api fiber.Router, mw middleware, contract fi
 	// handler itself refuses anything but the extension's own Bearer session JWT,
 	// because unlike a read this one writes into a live form.
 	api.Post("/me/autofill/run", mw.key, mw.paidAI(unmeteredAI), contract)
+	// Preview-only batch mapping from profile + answer-bank recall: never writes the page,
+	// so mw.key admits any session/API-key caller (and the extension's Bearer token).
+	api.Post("/me/autofill/suggest", mw.key, mw.paidAI(unmeteredAI), contract)
 }
 
 // autofillProfile assembles a user's canonical autofill fields via internal/api/candidateprofile.

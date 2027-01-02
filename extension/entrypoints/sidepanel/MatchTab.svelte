@@ -8,6 +8,7 @@
   import type { FormPlan } from './formPlan.svelte';
   import type { PageMatch } from './pageMatch.svelte';
   import MatchStatusView from './MatchStatusView.svelte';
+  import { Button } from 'freehire-design-system';
   import AutofillFooter from './AutofillFooter.svelte';
   import FormPlanView from './FormPlanView.svelte';
   import AppliedPrompt from './AppliedPrompt.svelte';
@@ -34,6 +35,7 @@
     onSave,
     onOverrideFill,
     onAutofill,
+    onOpenAutofill,
   }: {
     user: HireUser | null;
     authReady: boolean;
@@ -53,6 +55,7 @@
     onSave: (chosen: AnswerOffer[]) => void;
     onOverrideFill: () => void;
     onAutofill: () => void;
+    onOpenAutofill: () => void;
   } = $props();
 </script>
 
@@ -75,6 +78,12 @@
         contributing={pageMatch.contributing}
         onAdd={pageMatch.contribute}
       />
+
+      {#if form.questionsSeen > 0}
+        <Button class="w-full" variant="outline" onclick={onOpenAutofill}>
+          Review &amp; autofill form ({form.questionsSeen})
+        </Button>
+      {/if}
 
       <FormPlanView
         plan={form.plan}

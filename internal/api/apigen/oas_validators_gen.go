@@ -414,6 +414,29 @@ func (s AutoApplyReviewStatus) Validate() error {
 	}
 }
 
+func (s *AutofillSuggestRequest) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Fields == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "fields",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *AvailabilityOut) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -9657,6 +9680,29 @@ func (s *SubmitMentorProfileCreated) Validate() error {
 }
 
 func (s *SubscriptionList) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Data == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "data",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SuggestAutofillOK) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

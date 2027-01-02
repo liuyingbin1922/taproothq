@@ -4152,6 +4152,93 @@
         "x-audience": "extension"
       }
     },
+    "/me/autofill/suggest": {
+      "post": {
+        "operationId": "suggestAutofill",
+        "summary": "Propose answers for form fields without writing to the page.",
+        "description": "Proposes form answers from your canonical profile fields and answer bank in one batch,\nwithout touching the page. Suggestions are grounded in profile values (never model-invented)\nor recalled from your own saved answers by question topic. Returns which label/frame/form each\nvalue belongs to and its source, so the caller can show an editable preview before filling.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AutofillSuggestion"
+                      }
+                    }
+                  },
+                  "description": "A single item: `{\"data\": ...}`."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "label": "Expected salary",
+                      "value": "70000",
+                      "frame": 0,
+                      "form": 0,
+                      "source": "profile"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Autofill"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutofillSuggestRequest"
+              },
+              "example": {
+                "fields": [
+                  {
+                    "label": "Expected salary",
+                    "tag": "input",
+                    "type": "text",
+                    "required": true,
+                    "frame": 0,
+                    "form": 0
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "CookieSession": []
+          },
+          {
+            "PersonalApiKey": []
+          }
+        ],
+        "x-audience": "extension"
+      }
+    },
     "/me/buddies": {
       "get": {
         "operationId": "buddyStatus",
@@ -13141,6 +13228,107 @@
             "description": "Absent reads as false."
           }
         }
+      },
+      "AutofillSuggestField": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Exact question label as shown on the page; the suggestion is addressed back to it."
+          },
+          "tag": {
+            "type": "string",
+            "description": "Control tag: input, select, or textarea."
+          },
+          "type": {
+            "type": "string",
+            "description": "Input type (text, email, number, checkbox, radio, ...)."
+          },
+          "value": {
+            "type": "string",
+            "description": "Value already on the page, so the caller can avoid overwriting what the person typed."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether the form marks the question required."
+          },
+          "combo": {
+            "type": "boolean",
+            "description": "True for a custom-widget combobox whose options are read once opened."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Options already visible on the page (native select or radio/checkbox group)."
+          },
+          "frame": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Browser frame index the field was read from."
+          },
+          "form": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Form index within that frame (-1 when outside any form element)."
+          }
+        },
+        "description": "One field read from the application form in the browser."
+      },
+      "AutofillSuggestRequest": {
+        "type": "object",
+        "required": [
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutofillSuggestField"
+            },
+            "description": "Fields to map, capped at 120 per call."
+          }
+        },
+        "description": "The form's fields to propose values for; nothing on the page is written."
+      },
+      "AutofillSuggestion": {
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "frame",
+          "form",
+          "source"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Exact label copied from the requested field."
+          },
+          "value": {
+            "type": "string",
+            "description": "Proposed answer: an option text for native selects/groups, plain text otherwise."
+          },
+          "frame": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Frame the proposal belongs to."
+          },
+          "form": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Form within that frame the proposal belongs to."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the value came from: \"bank\" (recalled by question topic) or \"profile\" (mapped from profile fields)."
+          }
+        },
+        "description": "One proposed value, returned for the user to review before filling."
       },
       "BanRequest": {
         "type": "object",

@@ -2501,6 +2501,202 @@ func (s *AutoApplyUnmappedField) SetReason(val string) {
 	s.Reason = val
 }
 
+// One field read from the application form in the browser.
+// Ref: #/components/schemas/AutofillSuggestField
+type AutofillSuggestField struct {
+	// Exact question label as shown on the page; the suggestion is addressed back to it.
+	Label string `json:"label"`
+	// Control tag: input, select, or textarea.
+	Tag OptString `json:"tag"`
+	// Input type (text, email, number, checkbox, radio, ...).
+	Type OptString `json:"type"`
+	// Value already on the page, so the caller can avoid overwriting what the person typed.
+	Value OptString `json:"value"`
+	// Whether the form marks the question required.
+	Required OptBool `json:"required"`
+	// True for a custom-widget combobox whose options are read once opened.
+	Combo OptBool `json:"combo"`
+	// Options already visible on the page (native select or radio/checkbox group).
+	Options []string `json:"options"`
+	// Browser frame index the field was read from.
+	Frame OptInt32 `json:"frame"`
+	// Form index within that frame (-1 when outside any form element).
+	Form OptInt32 `json:"form"`
+}
+
+// GetLabel returns the value of Label.
+func (s *AutofillSuggestField) GetLabel() string {
+	return s.Label
+}
+
+// GetTag returns the value of Tag.
+func (s *AutofillSuggestField) GetTag() OptString {
+	return s.Tag
+}
+
+// GetType returns the value of Type.
+func (s *AutofillSuggestField) GetType() OptString {
+	return s.Type
+}
+
+// GetValue returns the value of Value.
+func (s *AutofillSuggestField) GetValue() OptString {
+	return s.Value
+}
+
+// GetRequired returns the value of Required.
+func (s *AutofillSuggestField) GetRequired() OptBool {
+	return s.Required
+}
+
+// GetCombo returns the value of Combo.
+func (s *AutofillSuggestField) GetCombo() OptBool {
+	return s.Combo
+}
+
+// GetOptions returns the value of Options.
+func (s *AutofillSuggestField) GetOptions() []string {
+	return s.Options
+}
+
+// GetFrame returns the value of Frame.
+func (s *AutofillSuggestField) GetFrame() OptInt32 {
+	return s.Frame
+}
+
+// GetForm returns the value of Form.
+func (s *AutofillSuggestField) GetForm() OptInt32 {
+	return s.Form
+}
+
+// SetLabel sets the value of Label.
+func (s *AutofillSuggestField) SetLabel(val string) {
+	s.Label = val
+}
+
+// SetTag sets the value of Tag.
+func (s *AutofillSuggestField) SetTag(val OptString) {
+	s.Tag = val
+}
+
+// SetType sets the value of Type.
+func (s *AutofillSuggestField) SetType(val OptString) {
+	s.Type = val
+}
+
+// SetValue sets the value of Value.
+func (s *AutofillSuggestField) SetValue(val OptString) {
+	s.Value = val
+}
+
+// SetRequired sets the value of Required.
+func (s *AutofillSuggestField) SetRequired(val OptBool) {
+	s.Required = val
+}
+
+// SetCombo sets the value of Combo.
+func (s *AutofillSuggestField) SetCombo(val OptBool) {
+	s.Combo = val
+}
+
+// SetOptions sets the value of Options.
+func (s *AutofillSuggestField) SetOptions(val []string) {
+	s.Options = val
+}
+
+// SetFrame sets the value of Frame.
+func (s *AutofillSuggestField) SetFrame(val OptInt32) {
+	s.Frame = val
+}
+
+// SetForm sets the value of Form.
+func (s *AutofillSuggestField) SetForm(val OptInt32) {
+	s.Form = val
+}
+
+// The form's fields to propose values for; nothing on the page is written.
+// Ref: #/components/schemas/AutofillSuggestRequest
+type AutofillSuggestRequest struct {
+	// Fields to map, capped at 120 per call.
+	Fields []AutofillSuggestField `json:"fields"`
+}
+
+// GetFields returns the value of Fields.
+func (s *AutofillSuggestRequest) GetFields() []AutofillSuggestField {
+	return s.Fields
+}
+
+// SetFields sets the value of Fields.
+func (s *AutofillSuggestRequest) SetFields(val []AutofillSuggestField) {
+	s.Fields = val
+}
+
+// One proposed value, returned for the user to review before filling.
+// Ref: #/components/schemas/AutofillSuggestion
+type AutofillSuggestion struct {
+	// Exact label copied from the requested field.
+	Label string `json:"label"`
+	// Proposed answer: an option text for native selects/groups, plain text otherwise.
+	Value string `json:"value"`
+	// Frame the proposal belongs to.
+	Frame int32 `json:"frame"`
+	// Form within that frame the proposal belongs to.
+	Form int32 `json:"form"`
+	// Where the value came from: "bank" (recalled by question topic) or "profile" (mapped from profile
+	// fields).
+	Source string `json:"source"`
+}
+
+// GetLabel returns the value of Label.
+func (s *AutofillSuggestion) GetLabel() string {
+	return s.Label
+}
+
+// GetValue returns the value of Value.
+func (s *AutofillSuggestion) GetValue() string {
+	return s.Value
+}
+
+// GetFrame returns the value of Frame.
+func (s *AutofillSuggestion) GetFrame() int32 {
+	return s.Frame
+}
+
+// GetForm returns the value of Form.
+func (s *AutofillSuggestion) GetForm() int32 {
+	return s.Form
+}
+
+// GetSource returns the value of Source.
+func (s *AutofillSuggestion) GetSource() string {
+	return s.Source
+}
+
+// SetLabel sets the value of Label.
+func (s *AutofillSuggestion) SetLabel(val string) {
+	s.Label = val
+}
+
+// SetValue sets the value of Value.
+func (s *AutofillSuggestion) SetValue(val string) {
+	s.Value = val
+}
+
+// SetFrame sets the value of Frame.
+func (s *AutofillSuggestion) SetFrame(val int32) {
+	s.Frame = val
+}
+
+// SetForm sets the value of Form.
+func (s *AutofillSuggestion) SetForm(val int32) {
+	s.Form = val
+}
+
+// SetSource sets the value of Source.
+func (s *AutofillSuggestion) SetSource(val string) {
+	s.Source = val
+}
+
 // Ref: #/components/schemas/AvailabilityBookingBody
 type AvailabilityBookingBody struct {
 	// IANA zone the hours are stated in.
@@ -31697,6 +31893,21 @@ func (s *SubscriptionList) SetData(val []Subscription) {
 // SetMeta sets the value of Meta.
 func (s *SubscriptionList) SetMeta(val AlertListMeta) {
 	s.Meta = val
+}
+
+// A single item: `{"data": ...}`.
+type SuggestAutofillOK struct {
+	Data []AutofillSuggestion `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *SuggestAutofillOK) GetData() []AutofillSuggestion {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *SuggestAutofillOK) SetData(val []AutofillSuggestion) {
+	s.Data = val
 }
 
 // Ref: #/components/schemas/SuggestMeta
