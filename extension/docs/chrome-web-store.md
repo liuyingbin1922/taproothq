@@ -107,6 +107,17 @@ Certifications to tick: data is not sold to third parties, not used or
 transferred for purposes unrelated to the extension's single purpose, and not
 used for creditworthiness or lending.
 
+The Privacy practices tab's **Single purpose description** field must carry the
+exact same string as Store listing's **Single purpose**:
+`Assist the user with job applications on the page they are currently viewing.`
+
+Contact email is an **account-level** setting (left-hand dashboard **Settings**,
+not the item's tabs): add the publisher contact email, click **Verify email address**,
+follow the link in the verification email, then return to **Privacy practices** and
+click **Save draft**. Data-collection checkboxes to tick: Personally identifiable
+information (name, email), Authentication information, and Website content — leave
+all other data types unchecked, and tick all three certifications.
+
 The privacy policy at the URL you enter must say the same thing and state
 compliance with the Chrome Web Store limited-use requirements. It has to be
 reachable over HTTPS without a login — the review bot crawls it.
