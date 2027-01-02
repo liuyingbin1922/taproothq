@@ -17,7 +17,8 @@
     "lint:fix": "oxlint --fix && eslint . --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "zip:store": "node scripts/zip-store.mjs"
   },
   "dependencies": {
     "@lucide/svelte": "^1.73.0",

@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 // Store artifacts are marked explicitly rather than inferred from `mode`, which
 // cannot tell the two `wxt build` outputs apart.
 const RELEASE = process.env.WXT_RELEASE === '1';
+// Store uploads forbid manifest `key` (Chrome Web Store assigns its own item ID);
+// self-hosted/unpacked builds keep the pinned key so their ID stays allowlisted.
+const STORE = process.env.WXT_STORE === '1';
 
 /**
  * Firefox's add-on id. It is what Firefox hashes into the identity redirect,
@@ -45,10 +48,10 @@ export default defineConfig({
           }
         : {}),
       name: 'taproot',
-      // Pin the public key so every self-hosted unpacked install gets the same Chrome
-      // extension ID (allowlisted on the backend for extension sign-in). Chrome Web
-      // Store listings assign their own key on upload and ignore this field.
-      ...(browser !== 'firefox'
+      // Pin the public key for self-hosted unpacked installs (allowlisted on the
+      // backend for extension sign-in). Never set for STORE: Chrome Web Store rejects
+      // a manifest containing "key".
+      ...(browser !== 'firefox' && !STORE
         ? {
             key: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtpkUuiUfYNM3NjIdbGGeX2J+nHvs/rCNXNOaY6Rg7xzNPIOFX7ohJaQzIRr3TMUhbLbPk1Zu+xjgMpcEnUofWQwDAkXj3SR+9fGE3ZB54ZFMeOaRFdM+SvkiW4xATpEy28ZdL0CsuHT+VDxyJqLAdepgX90w4aLdm3rhxPmPRCJuNtlGZsSwSq/tj4/m4wFvjbFY41T4/n/bLBp8D7FlBOEQgUSFZPIkLkvA8bNTx/AtbQnF8h/zodi8K4zJpeTqzh3Ioql1EnP7MxqQmOVXF+nfmG8HSgkcE20Xxn2NE9AMuBQzV90LlRGZHxB59DohMYpVKGjHAwLVQbmaqqMFvQIDAQAB',
           }

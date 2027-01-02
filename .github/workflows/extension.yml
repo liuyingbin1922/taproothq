@@ -103,10 +103,14 @@ jobs:
         working-directory: .
         run: node scripts/check-assistant-ports.mjs
 
-      # Production build (.env.production -> freehire.me),
-      # zipped exactly as it is uploaded to the Chrome Web Store.
+      # Production build (.env.production -> taproothq.work). The root zip keeps the
+      # pinned manifest key for self-hosted unpacked installs (GitHub Release);
+      # .output/store/ holds the Chrome Web Store upload zip, which forbids `key`.
       - name: Build and zip
         run: pnpm run zip
+
+      - name: Build and zip for Chrome Web Store
+        run: pnpm run zip:store
 
       # The same source as a Firefox build, plus the sources ZIP addons.mozilla.org
       # reviews a bundled build against (wxt.config.ts `zip` says what is in it).
@@ -117,7 +121,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extension
-          path: extension/.output/*.zip
+          path: |
+            extension/.output/*.zip
+            extension/.output/store/
           # .output is a dotted directory, and upload-artifact skips hidden
           # paths unless told otherwise.
           include-hidden-files: true
@@ -194,7 +200,8 @@ jobs:
           # not the pinned dev key's id in wxt.config.ts — those are different ids by design.
           CHROME_WEBSTORE_EXTENSION_ID: ${{ vars.CHROME_WEBSTORE_EXTENSION_ID }}
         run: |
-          zip_path=$(find .output -maxdepth 1 -name '*-chrome.zip')
+          # .output/store/ zip omits manifest `key` (the root zip is self-hosted unpacked).
+          zip_path=$(find .output/store -maxdepth 1 -name '*-chrome.zip')
           npx --yes chrome-webstore-upload-cli@3.5.0 upload \
             --source "$zip_path" \
             --extension-id "$CHROME_WEBSTORE_EXTENSION_ID" \

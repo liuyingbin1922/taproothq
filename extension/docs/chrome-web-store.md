@@ -8,30 +8,32 @@ when one changes, change the other.
 
 1. **Bump the version** in `extension/package.json` (`version`). The store
    rejects a re-upload of a version it already has.
-2. **Get the package** — either `cd extension && pnpm run zip`
-   (`.output/freehire-extension-<version>-chrome.zip`) or download the
-   `extension` artifact from the `build` workflow.
+2. **Get the package** — run `cd extension && pnpm run zip:store` and upload
+   `.output/store/taproot-extension-<version>-chrome.zip`. That build sets
+   `WXT_STORE=1` so `manifest.json` has **no `key` field**, which Chrome Web Store
+   rejects at upload time ("manifest must not contain key"). Do NOT upload the
+   self-hosted zip from `pnpm run zip`: that one keeps the pinned dev key for
+   unpacked installs (GitHub Releases) and also fails store upload.
 3. **Upload** to the [Developer Dashboard](https://chrome.google.com/webstore/devconsole)
    (one-time $5 registration + a verified contact email).
 4. Fill the listing, privacy practices, and permission justifications below.
 5. Submit. Expect an in-depth manual review — `<all_urls>` guarantees it.
 6. **After the item exists**, take its extension ID from the dashboard and add
-   `https://<id>.chromiumapp.org/` to the redirect-URI allowlist of
-   `freehire.me/api/v1/auth/extension/connect`. Until that lands, sign-in fails
-   for everyone who installs from the store — the published build has no
-   `key`, so its ID differs from the pinned dev one.
+   `<id>` to `EXTENSION_REDIRECT_ALLOWLIST` in `/srv/taproot/.env` on the production
+   host (alongside the pinned dev ID `cbgopokinepahmdbapmkpjnfpbkojmjn`), then
+   restart `app`. Until that lands, sign-in fails for everyone who installs from
+   the store — the published build has no `key`, so its ID differs from the pinned dev one.
 
-Still manual, not in the repo: the privacy-policy page on `freehire.me` and
+Still manual, not in the repo: the privacy-policy page (`https://taproothq.work/privacy`) and
 1–5 screenshots at 1280×800 (side panel over a real job posting).
 
 ## Listing
 
-**Name:** freehire
+**Name:** taproot
 
 **Short description** (≤132 chars):
 
-> A job-application agent in your side panel: it reads the posting you are on,
-> matches it to your CV, and fills the form.
+> Autofill long job-application forms in preview before writing, and get an AI job-search agent in Chrome's side panel.
 
 **Single purpose** (the store requires exactly one):
 
@@ -39,19 +41,14 @@ Still manual, not in the repo: the privacy-policy page on `freehire.me` and
 
 **Detailed description:**
 
-> freehire puts a job-application agent in Chrome's side panel, next to whatever
-> page you are on.
+> taproot puts a job-application side panel next to whatever job page you are on.
 >
-> - Ask it about the posting you are reading. It reads the page itself when your
->   question needs it, so you can just say "is this a fit?" and get an answer
->   about the tab in front of you.
-> - See how the posting matches your freehire profile — a deterministic
->   skill-coverage card, not a guess.
-> - Let it fill the application form. It reads the form's fields and writes the
->   values from your freehire profile; you review and submit yourself.
->
-> You need a freehire account. Sign in once from the panel; the extension does
-> nothing until you do.
+> - Review before it fills: the Autofill tab lists every question on the application form with proposed answers from your profile and saved screening answers. Edit or uncheck any row, then fill the selected fields in one pass. taproot never clicks Submit.
+> - Works on application forms across Greenhouse, Lever, Workday, Ashby, custom career sites and ATS iframes, including custom dropdown widgets matched strictly to their offered options.
+> - Remembers your answers: new screening answers you confirm can be saved to your answer bank for the next form.
+> - See how a posting matches your profile and ask the side-panel agent about the page you are reading.
+
+You need a taproot account (`https://taproothq.work`). Sign in once from the panel; the extension does nothing until you do.
 
 **Category:** Productivity. **Language:** English.
 
@@ -61,32 +58,34 @@ Paste one per field in the dashboard.
 
 | Permission | Justification |
 | --- | --- |
-| `storage` | Stores the freehire session token issued by sign-in, plus nothing else. Local to the browser profile. |
-| `tabs` | The panel needs the active tab's id and URL to know which page the user is asking about and to route the agent's read/fill calls to it. |
+| `storage` | Stores the taproot session token issued by sign-in, plus the panel's last open conversation id. Local to the browser profile. |
+| `tabs` | The panel needs the active tab's id and URL to know which page the user is asking about and to route read/fill requests to it. |
 | `sidePanel` | The entire UI is a side panel opened from the toolbar icon. |
-| `scripting` | Injects the reader into the active tab's frames on demand, so the agent can read the application form and fill the fields the user asked it to. |
+| `scripting` | Injects the form reader into the active tab's frames on demand, so Autofill can list the application's questions and write the answers the user confirmed. |
 | `activeTab` | Scopes page access to the tab the user explicitly acted on from the panel. |
-| `identity` | `launchWebAuthFlow` runs "Sign in with freehire" and returns the session token to the extension. Not used for Google account data. |
-| `host_permissions: <all_urls>` | Applications live on arbitrary hosts — Greenhouse, Lever, Workday, Ashby, and thousands of company career pages. The user decides which page the agent works on, so the host set cannot be enumerated in advance. Page content is read only while the panel is open and only in service of what the user asked for — the question they typed, or the Autofill they pressed. Nothing is read in the background: the channel the reads travel over exists only for as long as the panel is. |
+| `identity` | `launchWebAuthFlow` runs "Sign in with taproot" and returns the session token to the extension. Not used for Google account data. |
+| `downloads` | Used only by "Attach tailored CV" to save the user's own tailored CV PDF from their taproot account to a temporary local file path so it can be placed into the page's resume upload control. |
+| `debugger` | Used only when the user clicks "Attach tailored CV": DOM.setFileInputFiles is the only way to put a PDF into an HTML file input, since page scripts and content scripts cannot set input.files. Detaches immediately after attaching. Never inspects network traffic or reads page data through the debugger. |
+| `host_permissions: <all_urls>` | Applications live on arbitrary hosts — Greenhouse, Lever, Workday, Ashby, and thousands of company career pages and ATS iframes. The user decides which page to fill, so the host set cannot be enumerated in advance. Form fields are read into the panel's preview only while the side panel is open and the user is on that tab; nothing is written unless the user clicks Fill. |
 
 ## Privacy practices
 
 Data collected — declare all four:
 
 - **Personally identifiable information** — name, email, phone and CV fields from
-  the user's freehire profile, fetched to fill application forms.
-- **Authentication information** — the freehire session JWT, kept in
+  the user's taproot profile, fetched to fill application forms.
+- **Authentication information** — the taproot session JWT, kept in
   `chrome.storage.local`.
 - **Website content** — the URL, title and visible text (capped at 5000
   characters, see `extension/lib/scraper.ts`) of the page open while the user is
-  asking about it, plus the form fields Autofill reads. Sent to `freehire.me`
+  asking about it, plus the form fields Autofill reads. Sent to `taproot.me`
   and nowhere else.
 
   Two things worth stating plainly, because they changed: the agent now decides
   when to read the page — during a turn, when the user's question is about what is
   in front of them — rather than the user pressing a button to hand it over. And a
   page read this way is kept in that conversation's transcript, which the user can
-  read and delete from their freehire account.
+  read and delete from their taproot account.
 
   Reads are bounded and visible. Only ordinary web pages are read: a browser
   settings page, another extension's page, or a local file is refused before it is
@@ -97,9 +96,9 @@ Data collected — declare all four:
 - **User activity** — anonymous usage events (`extension/lib/analytics.ts`):
   the panel opened, a sign-in, a chat message sent, Autofill run, a plan limit
   shown and its upgrade link clicked. Sent to Google Analytics under a random
-  per-install id, never the freehire account; no URL, page text, message or
+  per-install id, never the taproot account; no URL, page text, message or
   profile field is ever part of an event. This is the only request the
-  extension makes to a host other than `freehire.me`.
+  extension makes to a host other than `taproot.me`.
 
 Not collected: health, financial, location, personal communications, browsing
 history, keystroke logging.
